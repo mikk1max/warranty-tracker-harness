@@ -18,9 +18,9 @@ Zabezpieczenia: zamrożone testy i pliki (`goal.md`, `decisions.md`, `specs/`, `
 
 ## Pierwsze uruchomienie (robisz Ty)
 
-1. **Przeczytaj i zatwierdź `decisions.md`.** To moje propozycje wyborów technicznych (Fastify, PGlite, Expo, porty/fake'i). Po starcie są zamrożone. Zmieniasz teraz albo wcale.
+1. **Przeczytaj i zatwierdź `decisions.md`.** To moje propozycje wyborów technicznych (Fastify, PGlite, Expo SDK 58 iOS-first, porty/fake'i, migracje zgodne z Supabase). Po starcie są zamrożone. Zmieniasz teraz albo wcale.
 2. **Sprawdź `specs/02-flows.md`, Flow 2 (OCR).** Odtworzyłem go z pamięci sesji, bo nie czytałem oryginału z Miro. Porównaj z tablicą. Reszta specs odzwierciedla poprawki, które wprowadziliśmy na tablicy.
-3. Przejrzyj `plan.md` (34 kroki, E0-EZ). Możesz dopisać/usunąć kroki (format w nagłówku pliku).
+3. Przejrzyj `plan.md` (39 kroków, E0-EZ). Możesz dopisać/usunąć kroki (format w nagłówku pliku).
 4. `./setup.sh`: tworzy repo git w `app/`, uruchamia testy harnessu, zamraża pliki.
 5. Odpal jeden epik na próbę:
    ```
@@ -44,7 +44,7 @@ Kody wyjścia: 0 koniec (epik/plan), 2 walled, 3 błąd API (poczekaj na limit i
 Po każdym epiku:
 - sprawdź `episodes/CHRONICLE.md` (werdykty, naruszenia, tropy),
 - `git -C app log --oneline` i przejrzyj diff,
-- epiki mobilne (E1-05..E1-07, E2-06, E3-06, E4-04, E5-04, E6-03): uruchom aplikację ręcznie (`npm run dev` w `app/backend`, Expo Go z `EXPO_PUBLIC_API_URL`) i oceń wygląd. Testy sprawdzają logikę, nie estetykę.
+- kroki mobilne (E1-05..E1-07, E2-06, E2-07, E3-07, E4-04, E5-04, E6-04): uruchom aplikację ręcznie (`npm run dev` w `app/backend`, potem `npx expo start --ios` w `app/mobile` z `EXPO_PUBLIC_API_URL`, iOS Simulator) i oceń wygląd. Testy sprawdzają logikę, nie estetykę. Push z prawdziwym tokenem wymaga konta EAS, więc ręcznie go nie sprawdzisz.
 
 ## Co robić, gdy jest `walled`
 
@@ -64,7 +64,7 @@ Jedna sesja agenta to ok. 35 tys. tokenów kontekstu na starcie (haiku około $0
 
 ## Czego harness nie zrobi (zostaje Tobie, po harnessie)
 
-Prawdziwe adaptery: logowanie (Firebase lub inny IdP), Google Vision, S3, Expo Push; hosting, CI/CD, sklepy; usuwanie konta i retencja danych przed produkcją; pixel-perfect UI. Aplikacja działa lokalnie na adapterach dev (`decisions.md`).
+Prawdziwe adaptery: logowanie (Supabase Auth), Supabase Storage, Google Vision, Expo Push (EAS); wdrożenie bazy na Supabase (migracje są pod to przygotowane, `decisions.md`); hosting, CI/CD, sklepy; usuwanie konta i retencja danych przed produkcją; pixel-perfect UI. Aplikacja działa lokalnie na adapterach dev (`decisions.md`).
 
 ## Struktura
 
