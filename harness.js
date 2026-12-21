@@ -22,7 +22,7 @@ const EXIT = { ok: 0, usage: 1, walled: 2, fatal: 3, limit: 4 };
 const log = (...a) => console.log(`[harness ${new Date().toISOString().slice(11, 19)}]`, ...a);
 const read = (f) => fs.readFileSync(f, 'utf8');
 
-const FATAL_RE = /rate.?limit|429|usage limit|credit balance|quota|overloaded|invalid api key|authentication|not logged in|please run \/login|does not support this model|claude update|api error: 40[0-4]/i;
+const FATAL_RE = /rate.?limit|429|usage limit|credit balance|quota|overloaded|invalid api key|authentication|not logged in|please run \/login|does not support this model|claude update|api error: 40[0-4]|hit your .{0,20}limit/i;
 
 function runSession({ role, prompt, epDir, cfg, limits }) {
   const rc = cfg.roles[role];
@@ -71,7 +71,7 @@ function runSession({ role, prompt, epDir, cfg, limits }) {
       clearTimeout(timer);
       out.end();
       const text = result?.result ? String(result.result) : '';
-      const fatal = (result?.is_error && FATAL_RE.test(text)) || (!result && code !== 0 && FATAL_RE.test(stderr));
+      const fatal = (result?.is_error && (result.terminal_reason === 'api_error' || FATAL_RE.test(text))) || (!result && code !== 0 && FATAL_RE.test(stderr));
       resolve({
         exitCode: code,
         subtype: result?.subtype || (result ? 'unknown' : 'no_result'),

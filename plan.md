@@ -6,23 +6,23 @@ Kryterium kroku to zamrożone testy tego kroku. Regresja (tsc + wszystkie testy)
 
 ## E0 — Fundament (bez epika produktowego: szkielet, testy, błędy, storage, serwer)
 
-- [ ] E0-01 — Scaffold backendu, porty, Db, migracje, createTestDb, FakeClock i FakeSleep — `npm --prefix app/backend test -- tests/frozen/E0-01`
+- [x] E0-01 — Scaffold backendu, porty, Db, migracje, createTestDb, FakeClock i FakeSleep — `npm --prefix app/backend test -- tests/frozen/E0-01`
   - Utwórz app/backend (package.json, tsconfig strict ESM, vitest); app/mobile NIE (to E1-05). Skrypty npm: test (vitest run), typecheck (tsc --noEmit), dev (uruchamia src/main.ts; sam plik powstaje w E0-05).
   - src/ports.ts (porty i Deps z decisions.md), adaptery Db PGlite i pg z parserami typów (DATE jako string, TIMESTAMP jako ISO UTC, NUMERIC jako number), runMigrations(db, {until}) z schema_migrations i RLS, migracja 0001_foundation (users, error_logs).
   - src/testing: createTestDb({until}) (PGlite w pamięci albo TEST_DATABASE_URL), FakeClock, FakeSleep z onCall.
   - tests: app/backend/tests/frozen/E0-01-*.test.ts
-- [ ] E0-02 — buildApp, auth, /health, createTestApp i reszta src/testing — `npm --prefix app/backend test -- tests/frozen/E0-02`
+- [x] E0-02 — buildApp, auth, /health, createTestApp i reszta src/testing — `npm --prefix app/backend test -- tests/frozen/E0-02`
   - buildApp(deps), middleware auth (Bearer → deps.auth.verify, upsert users ON CONFLICT (auth_id) DO NOTHING, 401 UNAUTHENTICATED), GET /health bez auth.
   - src/testing: DevAuth, FakeStorage (fake://, signed, failNext, list), FakeOcr, FakePush (onSend, failTimes), faultyDb, createTestApp (configure, deps, wrapDb, until, headers), multipart, jpegBuffer/pngBuffer/heicBuffer.
   - tests: app/backend/tests/frozen/E0-02-*.test.ts
-- [ ] E0-03 — Obsługa błędów i error_logs — `npm --prefix app/backend test -- tests/frozen/E0-03`
+- [x] E0-03 — Obsługa błędów i error_logs — `npm --prefix app/backend test -- tests/frozen/E0-03`
   - AppError, centralny handler zgodny z 05-error-catalog.md, zapis do error_logs (user_id, flow wg mapy tras z decisions.md, context z request_id; bez UNAUTHENTICATED), INTERNAL_ERROR dla nieoczekiwanych, VALIDATION_ERROR dla złego JSON, ROUTE_NOT_FOUND, kształt {code,message,fields?}. Testy używają tras dołożonych przez configure.
   - tests: app/backend/tests/frozen/E0-03-*.test.ts
-- [ ] E0-04 — Storage plików: LocalStorage, walidacja obrazu, signed URL, trasa /files — `npm --prefix app/backend test -- tests/frozen/E0-04`
+- [x] E0-04 — Storage plików: LocalStorage, walidacja obrazu, signed URL, trasa /files — `npm --prefix app/backend test -- tests/frozen/E0-04`
   - Walidacja obrazu po sygnaturze bajtów, limit 10 485 760 B włącznie (helper używany potem przez Flow 1 → VALIDATION_ERROR na receipt i Flow 2 → IMAGE_INVALID), helper uploadu multipart z podniesionym limitem @fastify/multipart.
   - LocalStorage({dir, secret, clock, publicBaseUrl}) z absolutnymi signed URL (HMAC, wygasanie przez Clock) i list(prefix); registerFileRoute: GET /files/* bez auth, 403 FORBIDDEN przy złym podpisie lub po wygaśnięciu.
   - tests: app/backend/tests/frozen/E0-04-*.test.ts
-- [ ] E0-05 — server.ts i main.ts ze wszystkimi adapterami dev (`npm run dev` działa) — `npm --prefix app/backend test -- tests/frozen/E0-05`
+- [x] E0-05 — server.ts i main.ts ze wszystkimi adapterami dev (`npm run dev` działa) — `npm --prefix app/backend test -- tests/frozen/E0-05`
   - createServer(env) wg decisions.md: migracje, PGlite w <DATA_DIR>/db albo DATABASE_URL → pg, LocalStorage w <DATA_DIR>/files, DevOcr, ConsolePush, DevAuth (AUTH_MODE=dev), prawdziwy zegar i sleep, /files/*. start() nasłuchuje na HOST (domyślnie 0.0.0.0) i PORT (3000); PUBLIC_BASE_URL, FILE_URL_SECRET.
   - Tworzy wszystkie adaptery dev teraz (DevOcr, ConsolePush), żeby Deps były kompletne bez stubów; scheduler dochodzi w E3-06.
   - src/main.ts dla npm run dev. Testy: createServer z DATA_DIR w katalogu tymczasowym i PORT=0, /health przez inject, start() na 0.0.0.0, stop().
@@ -30,29 +30,29 @@ Kryterium kroku to zamrożone testy tego kroku. Regresja (tsc + wszystkie testy)
 
 ## E1 — Products
 
-- [ ] E1-01 — POST /products (bez gwarancji) — `npm --prefix app/backend test -- tests/frozen/E1-01`
+- [x] E1-01 — POST /products (bez gwarancji) — `npm --prefix app/backend test -- tests/frozen/E1-01`
   - Migracja 0002_products, multipart z WYMAGANYM paragonem (receipt_image_url NOT NULL, specs/04), walidacje pól wg specs/04 i rozstrzygnięć z decisions.md (przycinanie, puste = brak, zakres dat), 201 {product_id} (pole warranties dochodzi w E2-02).
   - Błąd uploadu → UPLOAD_FAILED; błąd transakcji → TRANSACTION_FAILED, rollback i skasowanie wgranego paragonu (faultyDb, FakeStorage).
   - tests: app/backend/tests/frozen/E1-01-*.test.ts
-- [ ] E1-02 — GET /products i GET /products/:id — `npm --prefix app/backend test -- tests/frozen/E1-02`
+- [x] E1-02 — GET /products i GET /products/:id — `npm --prefix app/backend test -- tests/frozen/E1-02`
   - Izolacja użytkowników, PRODUCT_NOT_FOUND dla cudzych i nieistniejących, receipt_url podpisany na 900 s w szczegółach. Lista bez badge i filtrów (E2).
   - tests: app/backend/tests/frozen/E1-02-*.test.ts
-- [ ] E1-03 — PATCH /products/:id (bez gwarancji) — `npm --prefix app/backend test -- tests/frozen/E1-03`
+- [x] E1-03 — PATCH /products/:id (bez gwarancji) — `npm --prefix app/backend test -- tests/frozen/E1-03`
   - Semantyka PATCH wg API contract i decisions.md (brak pola = bez zmiany; null czyści pola opcjonalne; pola nieedytowalne → VALIDATION_ERROR), paragon nieedytowalny (wymiana poza zakresem, specs/01), lockProduct, walidacje, PRODUCT_NOT_FOUND dla cudzych, TRANSACTION_FAILED.
   - tests: app/backend/tests/frozen/E1-03-*.test.ts
-- [ ] E1-04 — DELETE /products/:id z plikiem paragonu — `npm --prefix app/backend test -- tests/frozen/E1-04`
+- [x] E1-04 — DELETE /products/:id z plikiem paragonu — `npm --prefix app/backend test -- tests/frozen/E1-04`
   - Kasuje produkt i plik; błąd kasowania pliku → wpis RECEIPT_DELETE_FAILED w error_logs i nadal 204 (Flow 8). PRODUCT_NOT_FOUND dla cudzych, TRANSACTION_FAILED.
   - tests: app/backend/tests/frozen/E1-04-*.test.ts
-- [ ] E1-05 — Scaffold mobile: Expo SDK 58, API client, providers, DevAuth, SignIn, GeneralErrorScreen — `npm --prefix app/mobile test -- tests/frozen/E1-05`
+- [x] E1-05 — Scaffold mobile: Expo SDK 58, API client, providers, DevAuth, SignIn, GeneralErrorScreen — `npm --prefix app/mobile test -- tests/frozen/E1-05`
   - Utwórz app/mobile z szablonu expo-template-blank-typescript@sdk-58 (decisions.md), expo-router, jest-expo z presetem jest-expo/ios, RNTL, jest.setup.ts z mockami modułów natywnych, app.json (bundleIdentifier com.mikk1max.warrantytracker, uprawnienia).
   - Skrypty npm: test (jest) i typecheck (tsc --noEmit); oba są potrzebne regresji harnessu.
   - createApiClient z typami z decisions.md (NETWORK_ERROR, onUnauthenticated przy 401 → signOut i /sign-in), ApiProvider/AuthProvider/OcrDraftProvider, renderWithProviders, DevAuthAdapter (expo-secure-store), SignInScreen, GeneralErrorScreen (Retry, Back to Product list, extraAction), trasy expo-router z mapy w decisions.md.
   - tests: app/mobile/tests/frozen/E1-05-*.test.tsx
-- [ ] E1-06 — Mobile: lista produktów i szczegóły — `npm --prefix app/mobile test -- tests/frozen/E1-06`
+- [x] E1-06 — Mobile: lista produktów i szczegóły — `npm --prefix app/mobile test -- tests/frozen/E1-06`
   - ProductListScreen (pusty stan "No products yet", ładowanie, błąd → GeneralErrorScreen, Add Product, przejście do szczegółów), ProductDetailsScreen (pola produktu, receipt-preview, Edit Product, Delete Product). Fixtury z src/testing/fixtures.ts.
   - Bez Export, Scan Receipt, Repair History i pól gwarancji. Ich brak sprawdza detektyw przeglądem, NIE zamrożony test (późniejsze epiki je dodają).
   - tests: app/mobile/tests/frozen/E1-06-*.test.tsx
-- [ ] E1-07 — Mobile: formularz Add/Edit i usuwanie — `npm --prefix app/mobile test -- tests/frozen/E1-07`
+- [x] E1-07 — Mobile: formularz Add/Edit i usuwanie — `npm --prefix app/mobile test -- tests/frozen/E1-07`
   - ProductFormScreen (add/edit, Purchase date jako TextInput YYYY-MM-DD, walidacja inline z fields, wybór zdjęcia przez expo-image-picker, blokada podwójnego submitu), DeleteConfirmationScreen (tekst ze specs/08, Confirm delete, Cancel), nawigacja wg decisions.md.
   - Bez pól gwarancji i Scan Receipt; ich brak sprawdza detektyw, NIE zamrożony test.
   - tests: app/mobile/tests/frozen/E1-07-*.test.tsx
@@ -157,6 +157,6 @@ Kryterium kroku to zamrożone testy tego kroku. Regresja (tsc + wszystkie testy)
 
 - [ ] EZ-01 — Spójność końcowa: scenariusz E2E, README aplikacji, .env.example, pełna regresja — `npm --prefix app/backend run typecheck && npm --prefix app/backend test && npm --prefix app/mobile run typecheck && npm --prefix app/mobile test`
   - Test E2E przez API na createTestApp: dodanie produktu z gwarancją, lista i szczegóły, naprawa, job przypomnień (FakeClock), edycja daty zakupu kasująca logi, eksport CSV, usunięcie z plikiem paragonu.
-  - Test skanujący app/backend/src i app/mobile/src: brak TODO, FIXME i XXX.
+  - Test skanujący app/backend/src i app/mobile/src: brak TODO, FIXME i XXX oraz brak użyć NotImplementedScreen (placeholdery tras z E1 mają być podmienione przez E4, E5 i E6; sam komponent usuń).
   - app/README.md (backend: npm run dev; mobile: iOS Simulator przez npx expo start --ios, EXPO_PUBLIC_API_URL), app/backend/.env.example i app/mobile/.env.example ze zmiennymi z decisions.md.
   - tests: app/backend/tests/frozen/EZ-01-*.test.ts

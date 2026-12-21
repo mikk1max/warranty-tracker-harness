@@ -58,5 +58,17 @@
     "phase": "Implementation",
     "title": "Manual check found a bug the tests missed",
     "detail": "npm run dev failed on a fresh checkout (data dir not created). Fixed with a regression test; commits now use the owner's git identity."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Account 5-hour limit hit during E1-04",
+    "detail": "Four empty attempts were wrongly counted as failures. Harness now stops on any API error; run resumed after the limit reset with no code lost."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Epic E1 done (7/7 steps)",
+    "detail": "Products CRUD API (create, list, details, edit, delete with receipt file) and the Expo SDK 58 app: sign-in, product list and details, add/edit form, delete confirmation. Pending: manual run in the iOS Simulator."
   }
 ]
