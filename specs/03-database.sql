@@ -1,3 +1,5 @@
+-- UWAGA: schemat jest bazowy; poprawki Supabase (uuid user_id, brak tabeli users, retry_count/next_retry_at, timestamptz) w specs/10-supabase-adaptation.md i decisions.md.
+
 -- PostgreSQL. Migracje powstają per epik: tylko tabele budowanego epika (patrz 09-epics-and-acceptance.md).
 -- Tabele: users, error_logs (E0), products (E1), warranty_records (E2), devices + notification_logs (E3), repair_history (E4), ocr_drafts (E5).
 

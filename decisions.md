@@ -1,122 +1,108 @@
 # Decisions and defaults
 
-STATUS: PROPOZYCJA do zatwierdzenia przez człowieka przed pierwszym `node harness.js run`. Po zatwierdzeniu plik jest zamrożony (agenci go nie zmieniają). Jeśli czegoś brakuje, agent wybiera najprostszą opcję zgodną z tym plikiem i specs/, zapisuje decyzję w swoim sygnale i NIE pyta.
+STATUS: wersja Supabase (przebudowa architektury, patrz `specs/10-supabase-adaptation.md`), do zatwierdzenia przez człowieka przed `node harness.js run`. Po zatwierdzeniu plik jest zamrożony (agenci go nie zmieniają). Jeśli czegoś brakuje, agent wybiera najprostszą opcję zgodną z tym plikiem i specs/, zapisuje decyzję w swoim sygnale i NIE pyta.
 
-Pierwszeństwo: decisions.md > specs/07-technical-decisions.md > reszta specs/. To, co tu jest sprzeczne z HLD, jest świadomym wyborem wykonawczym.
+Pierwszeństwo: decisions.md > specs/10-supabase-adaptation.md > specs/07-technical-decisions.md > reszta specs/. To, co tu jest sprzeczne z HLD, jest świadomym wyborem wykonawczym.
 
-## Zasada naczelna: wszystko działa lokalnie, bez kont zewnętrznych
+## Zasada naczelna: Supabase bez własnego serwera, testowalne lokalnie
 
-Harness buduje aplikację, którą da się uruchomić i przetestować bez Supabase (Auth, Storage), Google Vision i Expo Push. Każdy zewnętrzny serwis jest PORTEM (interfejs) z adapterem lokalnym/fake. Prawdziwe adaptery to osobna, ręczna praca po harnessie (patrz README). Docelowa produkcja: Supabase (Postgres, Auth, Storage).
+Back-end to wyłącznie Supabase (Postgres z RLS i funkcjami SQL, Auth, Storage, Edge Functions, pg_cron); szczegóły i odstępstwa od HLD: `specs/10-supabase-adaptation.md`. Harness buduje i testuje wszystko bez kont zewnętrznych: SQL na PGlite z atrapą schematu Supabase, logikę Edge Functions w Node (vitest) z wstrzykiwanymi portami (OCR, Push, Storage, zegar). Prawdziwe konta (Supabase, Google Vision, Expo Push/EAS) to osobna, ręczna praca po harnessie. Nie ma osobnego serwera HTTP ani `backend/`.
 
 ## Struktura repo (app/ to osobne repo git)
 
 ```
 app/
-  backend/    Node >= 22.13, TypeScript (strict, ESM), Fastify 5, @fastify/multipart, zod, vitest, @electric-sql/pglite, pg, node-cron, pdfkit
-  mobile/     Expo SDK 58, TypeScript strict, expo-router, @tanstack/react-query, react-hook-form + zod, jest-expo + @testing-library/react-native
+  supabase/   config.toml, migrations/YYYYMMDDHHMMSS_name.sql, functions/<name>/{index.ts,handler.ts}, functions/_shared/, tests/ (vitest), tsconfig.json, package.json
+  mobile/     Expo SDK 58, TypeScript strict, expo-router, @tanstack/react-query, react-hook-form + zod, @supabase/supabase-js, jest-expo + @testing-library/react-native
 ```
 
-Menedżer pakietów: npm, `package-lock.json` w repo. Brak monorepo-tooling (osobne package.json). Testy zamrożone: `app/backend/tests/frozen/` i `app/mobile/tests/frozen/` (pisze je wyłącznie rola test-author). Skrypty npm w obu częściach: `test`, `typecheck` (`tsc --noEmit`); w backendzie także `dev`.
+Menedżer pakietów: npm, `package-lock.json` w repo; osobne package.json w `supabase/` (vitest, typescript, @electric-sql/pglite, pdfkit, zod) i `mobile/`. Testy zamrożone: `app/supabase/tests/frozen/` i `app/mobile/tests/frozen/` (pisze je wyłącznie test-author). Skrypty npm w obu częściach: `test`, `typecheck` (`tsc --noEmit`).
 
 ## Platforma i wersje mobile: iOS-first, Expo SDK 58
 
-- Priorytet: iOS (iPhone). Ręczne QA na iOS Simulator (Xcode) przez `npx expo start --ios`; CLI sam instaluje w symulatorze Expo Go zgodne z SDK. Fizyczny iPhone opcjonalnie (Expo Go, `EXPO_PUBLIC_API_URL=http://<LAN-IP>:3000`). Android: kod musi się kompilować i przechodzić testy; bez ręcznego QA.
+- Priorytet: iOS (iPhone). Ręczne QA na iOS Simulator (Xcode) przez `npx expo start --ios`; CLI sam instaluje w symulatorze Expo Go zgodne z SDK. Fizyczny iPhone opcjonalnie (Expo Go, `EXPO_PUBLIC_SUPABASE_URL=http://<LAN-IP>:54321` z lokalnego `supabase start`). Android: kod musi się kompilować i przechodzić testy; bez ręcznego QA.
 - Expo SDK 58 (`expo ~58.1.4`, stabilne od 2026-09-29; SDK 59 to w chwili decyzji canary). Scaffold: `npx create-expo-app app/mobile --template expo-template-blank-typescript@sdk-58 --no-install`, potem `npm install` (szablon `@latest` może już wskazywać inne SDK). Paczki natywne i `expo-*` wyłącznie przez `npx expo install <pkg>` (wersje zgodne z SDK). Zakaz podbijania SDK w trakcie harnessu.
 - React Native i React w wersjach wyznaczonych przez SDK 58 (RN 0.89, React 19). New Architecture (domyślna).
 - Testy: `jest-expo` 58 z presetem `jest-expo/ios` (Platform.OS = 'ios' w testach). Globalny `jest.setup.ts` (pisze implementer, nie jest zamrożony) mockuje moduły natywne: `expo-secure-store`, `expo-notifications`, `expo-image-picker`, `expo-constants`, `react-native-safe-area-context`. Test może nadpisać mock lokalnie.
 - `app.json`: `name` "Warranty Tracker", `slug` "warranty-tracker", `scheme` "warrantytracker", `ios.bundleIdentifier` i `android.package` = `com.mikk1max.warrantytracker` (placeholder), `ios.supportsTablet: false`. Pluginy: `expo-router`, `expo-secure-store`, `expo-notifications`, `expo-image-picker` z tekstami uprawnień `cameraPermission` ("Warranty Tracker uses the camera to photograph receipts.") i `photosPermission` ("Warranty Tracker uses your photos to attach receipts.").
 - UI na iOS: `SafeAreaView` z `react-native-safe-area-context`; formularze w `KeyboardAvoidingView` (`behavior="padding"` na iOS) i `ScrollView` z `keyboardShouldPersistTaps="handled"`.
 - Pola dat (Purchase date, Repair date) to `TextInput` w formacie `YYYY-MM-DD` (bez natywnego pickera), walidowane klientem tym samym formatem co backend.
-- Obrazy: `expo-image-picker` (kamera i galeria), `mediaTypes: ['images']`, `quality: 0.8` (iOS konwertuje wtedy HEIC na JPEG i zmniejsza plik). Backend nadal przyjmuje HEIC.
+- Obrazy: `expo-image-picker` (kamera i galeria), `mediaTypes: ['images']`, `quality: 1`; potem obowiązkowa optymalizacja przed wysyłką: `src/receipts/optimize.ts` eksportuje `optimizeReceipt(file: FileInput): Promise<FileInput>` (`expo-image-manipulator`: dłuższy bok maks. 1600 px, format JPEG, `compress: 0.7`; wynik zawsze `image/jpeg`, `.jpg`; HEIC trafia więc na serwer jako JPEG). Każdy paragon i obraz OCR przechodzi przez `optimizeReceipt` przed uploadem. Powód: 1 GB Storage w darmowym planie Supabase.
 - Pobranie eksportu: `Linking.openURL(download_url)` z `react-native` (Safari na iOS).
 - Push: prawdziwy token Expo wymaga EAS `projectId` (konto Expo), co jest poza harnessem. Brak `projectId` lub błąd pobrania tokenu = brak rejestracji, bez crasha i bez komunikatu dla użytkownika. Push jest weryfikowany testami z mockami.
 
-## Backend: porty (src/ports.ts) i punkty styku testów
+## Supabase: baza, RPC i punkty styku testów
 
-Zamrożone testy opierają się WYŁĄCZNIE na poniższych nazwach i sygnaturach. Implementer może je rozszerzać addytywnie (nowe metody/pola opcjonalne), nigdy nie zmieniać istniejących.
+Zamrożone testy opierają się WYŁĄCZNIE na nazwach i sygnaturach poniżej. Implementer może je rozszerzać addytywnie (nowe funkcje, opcjonalne parametry), nigdy nie zmieniać istniejących.
+
+### Migracje (zgodne z `supabase db push` i integracją GitHub)
+
+- Pliki w `app/supabase/migrations/`, nazwa `YYYYMMDDHHMMSS_name.sql`, ustalone tak (kolejność = kolejność epików): `20260701000001_foundation.sql` (error_logs, `log_error`, helpery), `20260701000002_products.sql` (products, RLS, `register_product`, `list_products`, `get_product`, `update_product`, `delete_product`, `lock_product`, bucket `receipts` i jego polityki), `20260701000003_warranties.sql`, `20260701000004_notifications.sql` (devices, notification_logs + `retry_count`, `next_retry_at`, RPC przypomnień, jobs pg_cron), `20260701000005_repairs.sql`, `20260701000006_ocr.sql` (ocr_drafts), `20260701000007_exports.sql` (bucket `exports`, purge). Migracja tworzy tylko obiekty własnego epika.
+- Czysty SQL PostgreSQL zgodny z Supabase: bez `BEGIN`/`COMMIT`, bez atrap `auth`/`storage` (te są tylko w helperze testowym), idempotentny, zastosowanej migracji nie edytujemy (zmiana = nowy plik). Każda tabela w `public` ma `ENABLE ROW LEVEL SECURITY` i polityki `user_id = auth.uid()` (dla `authenticated`); bez polityk dla `anon`.
+- Schemat z `specs/03-database.sql` z poprawkami: `user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE`; brak tabeli `users`; `products.product_id` pozostaje `bigint generated always as identity` (klient widzi liczby); `notification_logs` dostaje `retry_count int NOT NULL DEFAULT 0` i `next_retry_at timestamptz`; kolumny czasowe `timestamptz` (UTC). Bucket `receipts`: prywatny, `file_size_limit` 2 MB, `allowed_mime_types` `image/jpeg`, `image/png`; polityka Storage: dostęp tylko do ścieżek zaczynających się od `<auth.uid()>/`. Bucket `exports`: prywatny, zapis tylko przez service role.
+- Funkcje SQL są `SECURITY INVOKER` (działa RLS), poza `log_error` i funkcjami cron/przypomnień (`SECURITY DEFINER`, `SET search_path = ''`).
+
+### Kontrakt RPC (klient woła `supabase.rpc(name, args)`)
+
+Każde RPC zwraca `jsonb`: sukces `{ "ok": true, ... }`, błąd domenowy `{ "ok": false, "code": "<ERROR_CODE>", "fields"?: [{"field","message"}] }`. Kody z `specs/05-error-catalog.md`; brak sesji → `UNAUTHENTICATED` (bez logu). Funkcje zależne od czasu mają ostatni parametr `p_now timestamptz DEFAULT now()` jako szew testowy (klient go nie przekazuje). Wszystkie daty w odpowiedziach to stringi `YYYY-MM-DD`, czasy ISO 8601 UTC z `Z`.
+
+- `register_product(p jsonb)`: `{brand, model, serial_number?, store_name?, purchase_date, commercial_period_months?, commercial_terms?, receipt_path?, draft_id?}` -> `{ok, product_id, warranties:[{type, period_months, expiry_date}]}`. Dokładnie jedno z `receipt_path` / `draft_id` (inaczej VALIDATION_ERROR na polu `receipt`); `receipt_path` musi zaczynać się od `<auth.uid()>/`.
+- `list_products(p_state text DEFAULT 'all', p_q text DEFAULT NULL, p_sort text DEFAULT 'nearest_expiry', p_now ...)` -> `{ok, items:[...]}` z polami listy (brand, model, nearest_expiry_date, days_remaining, badge, product_id).
+- `get_product(p_product_id bigint, p_now ...)` -> `{ok, product:{...}}` jak w rozstrzygnięciach niżej (z `receipt_path`; podpisany URL tworzy klient przez `createSignedUrl(path, 900)`).
+- `update_product(p_product_id bigint, p jsonb, p_now ...)` -> `{ok, product, warranties}`.
+- `delete_product(p_product_id bigint)` -> `{ok, receipt_path}` (klient/funkcja kasuje potem plik; błąd kasowania pliku tylko logowany).
+- `add_repair(p_product_id bigint, p jsonb)` -> `{ok, repair_id}`; `list_repairs(p_product_id bigint)` -> `{ok, items:[...]}`.
+- `register_device(p_push_token text, p_platform text)` -> `{ok, device_id}`; `unregister_device(p_push_token text)` -> `{ok}`.
+- `discard_ocr_draft(p_draft_id bigint)` -> `{ok}` (nie kasuje obrazu; sieroty czyści cron).
+- Przypomnienia (tylko service role / cron, wołane przez Edge Function): `claim_due_reminders(p_now timestamptz DEFAULT now())` -> lista `{log_id, product_id, brand, model, warranty_type, days_remaining, tokens:[...]}` (tworzy logi pending dla progów 30/7/1 z `ON CONFLICT DO NOTHING` i zwraca też logi z `next_retry_at <= now`, każdy log tylko raz na wywołanie); `record_push_result(p_log_id bigint, p_ok boolean, p_error text, p_now ...)` -> ustawia `sent` albo planuje ponowienie (`retry_count + 1`, `next_retry_at` = +1/+5/+15 min), po 3 ponowieniach `failed` + wpis PUSH_FAILED w error_logs; `delete_invalid_token(p_push_token text)`.
+- `lock_product(p_product_id bigint)`: `SELECT ... FOR UPDATE` wiersza produktu bieżącego użytkownika; brak -> wyjątek PRODUCT_NOT_FOUND. Wszystkie zapisy zależne od stanu produktu (Flow 4, 5, 7) wołają WYŁĄCZNIE ten helper (detektyw sprawdza grepem; współbieżności PGlite nie przetestuje).
+- Obsługa błędów w RPC: blok `EXCEPTION WHEN OTHERS` cofa zmiany, zapisuje wiersz przez `log_error(flow, code, message, context)` i zwraca `{ok:false, code}`; nieoczekiwany wyjątek: `TRANSACTION_FAILED` (FLOW_1/7/8), `DB_ERROR` (FLOW_5), inaczej `INTERNAL_ERROR`. Błędy walidacji są logowane tak samo jak w specs/05; UNAUTHENTICATED nie.
+
+### Edge Functions (`app/supabase/functions/<name>/`)
+
+Każda funkcja: `handler.ts` eksportuje `handle(req: Request, deps: Deps): Promise<Response>` (tylko standardowe API Web, bez `Deno.*` i bez importów `npm:`/`jsr:`), `index.ts` to spięcie (`Deno.serve`, supabase-js, adaptery) i nie jest testowane. Wspólny kod w `functions/_shared/` (importy względne z rozszerzeniem `.ts`). Porty w `_shared/ports.ts`:
 
 ```ts
-export type Clock = { now(): Date; today(): string };          // today() = data UTC YYYY-MM-DD
-export type Sleep = (ms: number) => Promise<void>;
-export interface Db {
-  query<T = any>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
-  transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>;
-}
-export interface Storage {
-  put(key: string, data: Buffer, contentType: string): Promise<string>;   // zwraca object URL (np. "local://receipts/abc.jpg")
-  get(url: string): Promise<{ data: Buffer; contentType: string } | null>;
-  delete(url: string): Promise<void>;
-  signedUrl(url: string, ttlSeconds: number): Promise<string>;
-  list(prefix: string): Promise<string[]>;                                 // object URL-e kluczy zaczynających się od prefix
-}
-export interface OcrService { recognize(image: Buffer, contentType: string): Promise<string>; }  // zwraca tekst; rzuca przy błędzie/timeout
+export type Clock = { now(): Date; today(): string };               // today() = UTC YYYY-MM-DD
+export interface OcrService { recognize(image: Uint8Array, contentType: string): Promise<string>; }  // rzuca przy błędzie/timeout
 export type PushMessage = { token: string; title: string; body: string; data: { product_id: number } };
 export type PushResult = { token: string; status: 'ok' | 'invalid_token' | 'error'; error?: string };
 export interface PushService { send(messages: PushMessage[]): Promise<PushResult[]>; }
-export interface AuthVerifier { verify(token: string): Promise<{ authId: string; email: string }>; }  // rzuca przy nieprawidłowym tokenie
-export interface Deps { db: Db; clock: Clock; sleep: Sleep; storage: Storage; ocr: OcrService; push: PushService; auth: AuthVerifier; }
+export interface FileStore {                                        // Storage Supabase (cienki adapter)
+  download(bucket: string, path: string): Promise<{ data: Uint8Array; contentType: string } | null>;
+  upload(bucket: string, path: string, data: Uint8Array, contentType: string): Promise<void>;
+  remove(bucket: string, paths: string[]): Promise<void>;
+  list(bucket: string, prefix: string): Promise<{ path: string; createdAt: string }[]>;
+  signedUrl(bucket: string, path: string, ttlSeconds: number): Promise<string>;
+}
+export interface Rpc { call<T = any>(name: string, args?: Record<string, unknown>): Promise<T>; }  // wywołania RPC w kontekście użytkownika albo service role
 ```
 
-- Serwisy domenowe NIGDY nie wołają `new Date()` ani `setTimeout` bezpośrednio: używają `deps.clock` i `deps.sleep` (testowalność dat i retry).
-- Timeout OCR (15 s) należy do adaptera OCR (np. `AbortSignal.timeout` w prawdziwym adapterze), NIE do domeny: domena nie ściga `ocr.recognize` z `deps.sleep`. Każdy wyjątek z `recognize` to OCR_FAILED.
-- `buildApp(deps: Deps): FastifyInstance` w `src/app.ts` (instancja nieuruchomiona; testy używają `app.inject`).
-- Klucze obiektów w storage: paragony i obrazy OCR `receipts/<uuid>.<jpg|png|heic>`, eksporty `exports/<unixSeconds>-<uuid>.<csv|pdf>` (unixSeconds z `deps.clock` w chwili utworzenia).
-- Daty w API zawsze jako stringi `YYYY-MM-DD` (adapter DB nie może zwracać obiektów Date do odpowiedzi).
+- `ocr-receipt`: `POST {path}` (JWT użytkownika). Kolejność: walidacja ścieżki (prefiks `<user_id>/`) -> pobranie obrazu -> `ocr.recognize` (timeout 15 s należy do adaptera, domena łapie każdy wyjątek jako OCR_FAILED) -> `parseReceiptText` -> zapis draftu (`ocr_drafts`) -> odpowiedź `{ok, draft_id, raw_image_path, extracted_data}`. OCR_FAILED/OCR_UNREADABLE: obraz kasowany, draft nie powstaje. Odpowiedzi domenowe: 200 z `{ok:false, code}`.
+- `send-reminders`: wołana przez pg_cron z nagłówkiem `x-cron-secret` (brak/zły -> 401). `claim_due_reminders` -> wysyłka przez `PushService` do wszystkich tokenów -> `record_push_result`/`delete_invalid_token`. Reguły wysyłki jak w rozstrzygnięciach (Flow 4). Brak tokenów -> failed `NO_DEVICE` bez retry.
+- `export-products`: `POST {product_ids, format}` (JWT). Dane przez RPC/zapytania użytkownika, plik `exports/<user_id>/<unixSeconds>-<uuid>.<csv|pdf>`, odpowiedź `{ok, download_url, expires_at}`.
+- `purge-exports`: cron; kasuje obiekty `exports/` starsze niż 24 h i sieroty `receipts/` bez produktu i bez draftu starsze niż 24 h; zwraca liczby.
+- Funkcje czyste (importowane przez handler i testy): `_shared/thresholds.ts` `pickThreshold(daysRemaining): 30 | 7 | 1 | null`; `_shared/parse.ts` `parseReceiptText(text, todayIso)` (zachowanie jak w specs/07, wynik `{ fields, unreadable }`); `_shared/csv.ts` `toCsv(rows)`; `_shared/dates.ts` `addMonthsClamped`, `remainingDays`.
+- Cron (w migracji `..._notifications.sql` i `..._exports.sql`, przez `pg_cron` + `pg_net`, adres i sekret z Supabase Vault): `send-reminders` o 09:00 UTC codziennie oraz co minutę tylko gdy istnieją należne ponowienia (`EXISTS` na `next_retry_at <= now()`); `purge-exports` co godzinę.
 
-### Migracje i baza (zgodne z późniejszym Supabase)
+### src/testing w `app/supabase/tests/support/` (tworzą implementerzy, używa test-author)
 
-- Kod aplikacji i zapytania SQL piszemy ręcznie (bez ORM).
-- Pliki w `app/backend/migrations/`, nazwy ustalone: `0001_foundation.sql` (users, error_logs), `0002_products.sql`, `0003_warranties.sql` (warranty_records + rękojmia dla istniejących produktów), `0004_notifications.sql` (devices, notification_logs), `0005_repairs.sql`, `0006_ocr.sql`. Migracja tworzy tylko tabele własnego epika (specs/03-database.sql, 09-epics), razem z indeksami z specs/03 dotyczącymi tych tabel.
-- `runMigrations(db: Db, opts?: { until?: string }): Promise<string[]>` w `src/db/migrate.ts`: stosuje pliki w kolejności nazw, każdy w osobnej transakcji, zapisuje zastosowane w tabeli `schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`, jest idempotentny, zwraca nazwy zastosowanych teraz. `until` = 4-cyfrowy prefiks ostatniej migracji do zastosowania (włącznie), np. `'0002'`.
-- Pliki migracji to czysty SQL PostgreSQL: bez `BEGIN`/`COMMIT` (transakcję robi runner), bez `CREATE EXTENSION`, bez cech specyficznych dla PGlite. Każda migracja kończy się `ALTER TABLE <t> ENABLE ROW LEVEL SECURITY;` dla każdej swojej tabeli (runner robi to samo dla `schema_migrations`): w Supabase schemat `public` jest wystawiony przez Data API, a backend łączy się jako właściciel tabel i RLS go nie ogranicza.
-- Kolumny TIMESTAMP zostają jak w specs/03 (bez strefy); sesja DB pracuje w UTC.
-- Adaptery Db: `src/db/pglite.ts` (PGlite, katalog albo pamięć) i `src/db/pg.ts` (`pg.Pool`, `options: '-c TimeZone=UTC'`). Oba zwracają: DATE jako string `YYYY-MM-DD`, TIMESTAMP jako string ISO 8601 UTC z `Z`, NUMERIC jako number, JSONB jako obiekt. Zagnieżdżone `transaction` w `tx` używa tego samego połączenia (bez nowej transakcji).
-- Dla Supabase: połączenie bezpośrednie albo session pooler (port 5432), nie transaction pooler. `users.auth_id` przechowuje `sub` z tokenu (UUID jako tekst), bez FK do `auth.users`.
+- `createTestDb(opts?: { until?: string }): Promise<TestDb>`: PGlite w pamięci z atrapą schematu Supabase (`auth.users`, `auth.uid()` czytające `request.jwt.claims`, role `anon`/`authenticated`/`service_role`, `storage.buckets`, `storage.objects`, `storage.foldername()`), potem migracje (wszystkie albo do `until` = 14-cyfrowy prefiks włącznie). `TestDb` ma `query(sql, params?)` jako superuser oraz `asUser(userId: string): UserDb` (zapytania z `SET LOCAL ROLE authenticated` i `request.jwt.claims` = `{sub: userId}`, więc RLS działa), `asAnon()`, `createUser(email?): Promise<string>` (wstawia do `auth.users`, zwraca uuid), `close()`.
+- `FakeClock('2026-06-15T10:00:00Z')` (`.set`, `.advanceDays`), `FakeOcr` (`.setText`, `.failWith`, `.calls`), `FakePush` (`.sent`, `.invalidTokens`, `.failTokens`, `.failTimes(n)`), `FakeFileStore` (w pamięci, `failNext('download'|'upload'|'remove'|'list'|'signedUrl')`, `objects: Map<string, Uint8Array>`, `signed: {bucket,path,ttlSeconds}[]`).
+- `createFunctionDeps(db: TestDb, as?: string)`: Deps z `Rpc` na bazie testowej (jako użytkownik albo service role), fake'ami i FakeClock.
+- `jpegBytes(size?)`, `pngBytes()`: małe bufory z poprawnymi sygnaturami; `extractPdfText(pdf: Uint8Array): Promise<string>` (od kroku PDF, `pdfjs-dist`).
+- Dostęp do PGlite nie pozwala na prawdziwą współbieżność; `TEST_DATABASE_URL` (prawdziwy Postgres) jest opcjonalny.
 
-### src/testing (tworzą implementerzy E0-01 i E0-02, używa test-author)
+### Adaptery i uruchamianie lokalne
 
-Eksport z `src/testing/index.ts`:
-- `FakeClock`: `new FakeClock('2026-06-15T10:00:00Z')`, `.set(iso)`, `.advanceDays(n)`, implementuje `Clock`.
-- `FakeSleep`: implementuje `Sleep`, zapisuje `calls: number[]`, `.onCall(fn: (ms: number) => void | Promise<void>)` (fn jest wywoływana i awaitowana przed rozwiązaniem sleep; pozwala symulować zdarzenia „w trakcie oczekiwania”), potem kończy natychmiast.
-- `FakeStorage`: w pamięci; `put` zwraca `fake://<key>`; `objects: Map<string, Buffer>` (klucz = object URL); `signedUrl(url, ttl)` zwraca `<url>?ttl=<ttl>` i zapisuje `signed: { url: string; ttlSeconds: number }[]`; `failNext('put' | 'get' | 'delete' | 'signedUrl' | 'list')` (następne wywołanie tej metody rzuca).
-- `FakeOcr`: `.setText(text)`, `.failWith(error)`, `.calls`.
-- `FakePush`: `.sent: PushMessage[]`, `.invalidTokens: Set<string>`, `.failTokens: Set<string>`, `.failTimes(n)` (pierwsze n wywołań `send` zwraca status 'error' dla wszystkich wiadomości), `.onSend(fn: (messages: PushMessage[]) => void | Promise<void>)` (awaitowana przed wyliczeniem wyników).
-- `DevAuth`: implementuje `AuthVerifier`; token `dev:<email>` → `{authId: 'dev:<email>', email}`; inny format rzuca.
-- `faultyDb(inner: Db, opts: { failOn: RegExp; times?: number }): Db`: przepuszcza zapytania do `inner`, ale rzuca `Error('injected db failure')`, gdy SQL pasuje do `failOn` (także wewnątrz `transaction`); `times` ogranicza liczbę awarii (domyślnie bez limitu).
-- `createTestDb(opts?: { until?: string }): Promise<Db>`: PGlite w pamięci z migracjami (wszystkimi albo do `until`). Jeśli ustawione `TEST_DATABASE_URL`, używa prawdziwego Postgresa (`DROP SCHEMA public CASCADE; CREATE SCHEMA public` przed migracjami).
-- `createTestApp(opts?: { configure?: (app: FastifyInstance) => void; deps?: Partial<Deps>; wrapDb?: (db: Db) => Db; until?: string })` zwraca `{ app, db, deps, fakes: { clock, sleep, storage, ocr, push }, headers(email?: string): Record<string,string>, close(): Promise<void> }`. `db` to surowa baza testowa (bez `wrapDb`), `deps.db` to baza po `wrapDb`. `headers()` daje `Authorization: Bearer dev:<email>` (domyślnie `user@example.com`). `configure` pozwala testowi dołożyć trasę przed `ready()`. Domyślny FakeClock: `2026-06-15T10:00:00Z`.
-- `multipart(fields: Record<string,string>, files?: Record<string,{filename:string; contentType:string; data:Buffer}>)` zwraca `{ payload, headers }` do `app.inject`.
-- `jpegBuffer(size?)`, `pngBuffer()`, `heicBuffer()`: małe bufory z poprawnymi sygnaturami typów (`size` pozwala zbudować bufor o dokładnym rozmiarze, np. na granicę 10 MB).
-- `extractPdfText(pdf: Buffer): Promise<string>` (od E6-03, przez `pdfjs-dist`): tekst wszystkich stron do asercji na treści PDF.
-
-## Backend: konwencje
-
-- Błędy: klasa `AppError(code, httpStatus, message, fields?)`. Centralny handler zwraca `{code, message, fields?}` i zapisuje wiersz do error_logs (user_id, flow, error_code, message, context z request_id i id-kami), z wyjątkiem UNAUTHENTICATED. Nieoczekiwany wyjątek: 500 `INTERNAL_ERROR` (decyzja wykonawcza, spoza katalogu), logowany; klient pokazuje General Error Screen.
-- Auth middleware: `Authorization: Bearer <token>` → `deps.auth.verify`; przy pierwszym żądaniu `INSERT ... ON CONFLICT (auth_id) DO NOTHING` w users (auth_id, email; email nie jest później aktualizowany); brak/nieprawidłowy token → 401 UNAUTHENTICATED. Bez auth: `GET /health` (`{status:'ok'}`) i `GET /files/*`.
-- Blokady: wszystkie zapisy zależne od stanu produktu (Flow 4 tworzenie logu, Flow 5, Flow 7) biorą `SELECT ... FOR UPDATE` na wierszu produktu przez jeden helper `lockProduct(tx, userId, productId)` w `src/db/locks.ts`. Brak wiersza → PRODUCT_NOT_FOUND. PGlite nie pozwala przetestować prawdziwej współbieżności, dlatego poprawność blokad sprawdza detektyw przeglądem kodu (grep `lockProduct`), a testy współbieżności z `TEST_DATABASE_URL` są opcjonalne.
-- Funkcje czyste wyodrębnione do testowania (nazwy i sygnatury ustalone tu):
-  - `src/warranty/dates.ts`: `addMonthsClamped(isoDate: string, months: number): string` (months może być ujemne), `remainingDays(expiry: string, today: string): number`, `warrantyState(expiry: string, today: string): 'active' | 'expired'`, `computeBadge(records: {expiry_date: string}[], today: string): { nearest_expiry_date: string; days_remaining: number; badge: 'active' | 'expiring_soon' | 'expired' }`.
-  - `src/jobs/thresholds.ts`: `pickThreshold(daysRemaining: number): 30 | 7 | 1 | null` (najmniejszy próg z {30,7,1} z dni <= próg; null gdy dni < 0 lub > 30).
-  - `src/jobs/reminders.ts`: `runReminderJob(deps: Deps): Promise<{ created: number; sent: number; failed: number }>`. Opóźnienia retry: 60_000, 300_000, 900_000 ms przez `deps.sleep`.
-  - `src/ocr/parse.ts`: `parseReceiptText(text: string, todayIso: string): { fields: { brand?: string; model?: string; purchase_date?: string; store_name?: string }; unreadable: boolean }`.
-  - `src/export/csv.ts`: `toCsv(rows: Record<string, string | number | null>[]): string` z regułą apostrofu dla komórek zaczynających się od `= + - @`.
-  - `src/export/purge.ts`: `purgeExpiredExports(deps: Deps): Promise<number>` kasuje obiekty `exports/` starsze niż 24 h (wg unixSeconds w kluczu i `deps.clock`), zwraca liczbę skasowanych.
-- Scheduler: `src/scheduler.ts` eksportuje `startScheduler(deps: Deps, opts?: { schedule?: typeof cron.schedule }): { stop(): void }`; rejestruje przez node-cron (strefa UTC) `runReminderJob` na `0 9 * * *`, a od E6-02 także `purgeExpiredExports` na `0 * * * *`. Wyjątek zadania jest logowany do error_logs (flow FLOW_4 lub FLOW_6, error_code `JOB_FAILED`) i nie zatrzymuje schedulera.
-
-## Backend: adaptery lokalne i serwer (uruchamialne bez kont)
-
-- `src/storage/local.ts`: `new LocalStorage({ dir: string; secret: string; clock: Clock; publicBaseUrl: string })`, pliki w `dir`, URL-e `local://<key>`; `signedUrl` zwraca ABSOLUTNY URL `<publicBaseUrl>/files/<key>?exp=<unix>&sig=<hmac-sha256>` (ważność z `Clock`). `registerFileRoute(app: FastifyInstance, storage: LocalStorage): void` dodaje `GET /files/*` (bez auth): plik z jego content-type albo 403 `{code:'FORBIDDEN'}` przy złym podpisie lub po wygaśnięciu (nie logowane).
-- `src/ocr/dev.ts` `DevOcr`: zwraca stały przykładowy tekst paragonu (ze sklepem, datą i produktem w formatach z specs/07).
-- `src/push/console.ts` `ConsolePush`: loguje wiadomości, zwraca 'ok'.
-- `DevAuth` jak wyżej (produkcyjnie używany przy `AUTH_MODE=dev`).
-- `src/server.ts` eksportuje `createServer(env?: Record<string, string | undefined>): Promise<{ app: FastifyInstance; deps: Deps; start(): Promise<string>; stop(): Promise<void> }>` (domyślnie `process.env`). Zmienne: `PORT` (3000), `HOST` (`0.0.0.0`, żeby iPhone/symulator w sieci LAN łączył się z backendem), `DATA_DIR` (`.data`; PGlite w `<DATA_DIR>/db`, pliki w `<DATA_DIR>/files`), `DATABASE_URL` (jeśli ustawione → adapter `pg` zamiast PGlite), `PUBLIC_BASE_URL` (domyślnie `http://localhost:<PORT>`), `FILE_URL_SECRET` (jeśli brak: losowy przy starcie, z ostrzeżeniem w logu), `AUTH_MODE` (tylko `dev`; inna wartość → błąd startu). `createServer` stosuje migracje, buduje Deps z adapterami lokalnymi (LocalStorage, DevOcr, ConsolePush, DevAuth, prawdziwy zegar i sleep), rejestruje `/files/*`; `start()` nasłuchuje na HOST:PORT, uruchamia scheduler (od E3-06) i zwraca adres; `stop()` zatrzymuje scheduler i serwer.
-- `src/main.ts`: `npm run dev` uruchamia `createServer().then(s => s.start())`.
-- Prawdziwe adaptery (Supabase Auth, Supabase Storage/S3, Google Vision, Expo Push) NIE są częścią harnessu.
+- Adaptery produkcyjne (`index.ts`): `DevOcr` (stały przykładowy tekst paragonu), `ConsolePush` (log do konsoli) wybierane przez zmienne `OCR_MODE`/`PUSH_MODE` (`dev` domyślnie). Prawdziwe adaptery (Google Vision, Expo Push) NIE są częścią harnessu.
+- Ręczna kontrola człowieka: `supabase start` (Docker), `supabase functions serve`, mobile z `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY` z wyjścia `supabase start`.
 
 ## Mobile: kontrakty
 
-- Logowanie: `AuthAdapter { signIn(email?): Promise<void>; getToken(): Promise<string | null>; signOut(): Promise<void> }`. Domyślnie `DevAuthAdapter`: ekran `SignInScreen` z polem "Email" i przyciskiem "Sign in", token `dev:<email>`, trwały w `expo-secure-store`. Prawdziwy dostawca (Supabase Auth) to praca po harnessie.
-- API: `src/api/client.ts` eksportuje `createApiClient({ baseUrl, getToken, fetchImpl?, onUnauthenticated? })`; typy w `src/api/types.ts`. Błędy to `ApiError { code, message, fields? }` (z kształtu `{code, message, fields}` backendu); błąd sieci to `ApiError` z code `NETWORK_ERROR`. Odpowiedź 401 wywołuje `onUnauthenticated` (aplikacja robi `signOut` i `router.replace('/sign-in')`) i rzuca `ApiError` UNAUTHENTICATED. `EXPO_PUBLIC_API_URL` ustawia baseUrl.
+- Logowanie: `AuthAdapter { signIn(email: string, password: string): Promise<void>; signUp(email: string, password: string): Promise<void>; getSession(): Promise<{ userId: string } | null>; signOut(): Promise<void> }`. Implementacja `SupabaseAuthAdapter` na `supabase.auth` (email + hasło; lokalnie `supabase start` ma wyłączone potwierdzenie e-mail), sesja trwała w `expo-secure-store` (adapter storage dla supabase-js). `SignInScreen`: pola "Email" i "Password", przyciski "Sign in" i "Create account". Google/Apple to praca po harnessie (konfiguracja Auth + natywne SDK).
+- Supabase w mobile: `src/supabase.ts` eksportuje `createSupabase(env?)` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`; brak zmiennych = czytelny błąd startu). Testy nigdy nie łączą się z siecią: dostają atrapę zgodną z wąskim interfejsem `SupabaseLike` (`rpc`, `functions.invoke`, `storage.from(bucket).upload/createSignedUrl/remove`, `auth`) zdefiniowanym w `src/api/supabaseLike.ts`.
+- API: `src/api/client.ts` eksportuje `createApiClient({ supabase: SupabaseLike, onUnauthenticated? })` zwracający `ApiClient` (interfejs poniżej, bez zmian dla ekranów); typy w `src/api/types.ts`. Implementacja: RPC z `specs/10`/sekcji Supabase (`{ok:false, code, fields?}` -> `ApiError`), uploady do Storage, `functions.invoke` dla OCR i eksportu. Błędy to `ApiError { code, message, fields? }`; błąd sieci to `ApiError` z code `NETWORK_ERROR`; brak sesji/401 wywołuje `onUnauthenticated` (aplikacja robi `signOut` i `router.replace('/sign-in')`) i rzuca `ApiError` UNAUTHENTICATED. Upload paragonu: klient wgrywa plik do `receipts/<userId>/<uuid>.jpg` przed `register_product` i usuwa go przy błędzie rejestracji (nie usuwa pliku z draftu OCR); błąd uploadu -> UPLOAD_FAILED; plik > 2 MB albo nie-JPEG/PNG -> VALIDATION_ERROR na polu `receipt` (Flow 1) / IMAGE_INVALID (Flow 2), sprawdzane po stronie klienta i egzekwowane przez bucket.
 
 ```ts
 type FileInput = { uri: string; name: string; type: string };
@@ -124,7 +110,7 @@ interface ApiClient {
   listProducts(params?: { state?: 'all' | 'active' | 'expiring_soon' | 'expired'; q?: string; sort?: 'nearest_expiry' | 'purchase_date' | 'brand' }): Promise<ProductListItem[]>;
   getProduct(id: number): Promise<ProductDetails>;
   createProduct(input: { brand: string; model: string; serial_number?: string; store_name?: string; purchase_date: string;
-    commercial_period_months?: number; commercial_terms?: string; receipt?: FileInput; draft_id?: number }): Promise<{ product_id: number }>;  // multipart
+    commercial_period_months?: number; commercial_terms?: string; receipt?: FileInput; draft_id?: number }): Promise<{ product_id: number }>;  // upload + RPC register_product
   updateProduct(id: number, patch: { brand?: string; model?: string; serial_number?: string | null; store_name?: string | null; purchase_date?: string;
     commercial_period_months?: number | null; commercial_terms?: string | null }): Promise<{ product: ProductDetails; warranties: unknown[] }>;
   deleteProduct(id: number): Promise<void>;
@@ -151,17 +137,18 @@ interface ApiClient {
 
 ## Rozstrzygnięcia szczegółowe (luki w specs)
 
+Tłumaczenie na Supabase (obowiązuje w całej tej sekcji): „trasa/endpoint HTTP" = RPC lub Edge Function z sekcji Supabase; „status HTTP i `{code,message,fields}`" = `{ok:false, code, fields?}` (statusy HTTP nie istnieją, 401 tylko dla `send-reminders` bez sekretu); „`receipt_url`" = `receipt_path` w bazie (klient tworzy podpisany URL 900 s); „`storage.put/delete`" = Storage Supabase; „`lockProduct`" = `lock_product`; `ROUTE_NOT_FOUND` i obsługa nieprawidłowego JSON nie istnieją. Reguły semantyczne (walidacja, sortowanie, progi, kody, kolejność kroków) pozostają bez zmian.
+
 Błędy i logowanie:
 - `flow` w error_logs wg trasy: POST /products → FLOW_1; /ocr-drafts* → FLOW_2; GET /products i GET /products/:id → FLOW_3; /devices* i job przypomnień → FLOW_4; /products/:id/repairs* → FLOW_5; POST /exports i purge eksportów → FLOW_6; PATCH /products/:id → FLOW_7; DELETE /products/:id → FLOW_8; pozostałe → SYSTEM.
 - Nieoczekiwany błąd bazy: FLOW_1, FLOW_7, FLOW_8 → TRANSACTION_FAILED; FLOW_5 → DB_ERROR; FLOW_6 → EXPORT_GENERATION_FAILED; pozostałe → INTERNAL_ERROR. Błąd `storage.put` we Flow 1 i 2 → UPLOAD_FAILED; błąd storage we Flow 6 → STORAGE_ERROR.
-- Nieprawidłowy JSON w body → 400 VALIDATION_ERROR z polem `body`. Nieznana trasa → 404 `{code:'ROUTE_NOT_FOUND'}`, nie logowane.
 - Testy nie sprawdzają treści `message` (tylko `code`, `fields[].field` i status HTTP).
 
 Produkt (Flow 1, 3, 7):
 - brand, model, serial_number, store_name są przycinane i zapisywane po przycięciu; pusty string w polu opcjonalnym = null.
-- Multipart (POST): pusty string w dowolnym polu = pole nieobecne; liczby przychodzą jako tekst i muszą być całkowite w zapisie dziesiętnym.
+- Pusty string w opcjonalnym polu formularza = pole nieobecne (klient wysyła `null`/pomija); liczby w JSON muszą być całkowite tam, gdzie spec tego wymaga.
 - purchase_date: ścisły format `YYYY-MM-DD` i istniejąca data kalendarzowa; zakres włącznie od `addMonthsClamped(today, -240)` do `today + 1 dzień`.
-- Plik obrazu: maks. 10 MB = 10 485 760 bajtów włącznie (limit `@fastify/multipart` ustawiony powyżej, żeby przekroczenie dało błąd domenowy). Typ rozpoznawany po sygnaturze bajtów (JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, HEIC: `ftyp` od bajtu 4 z marką heic/heix/hevc/mif1/msf1), deklarowany content-type jest ignorowany, a do storage trafia typ rozpoznany. Flow 1: brak, zły typ lub za duży paragon → VALIDATION_ERROR na polu `receipt`. Flow 2: te same przypadki → IMAGE_INVALID.
+- Plik obrazu: maks. 2 MB po optymalizacji, typy `image/jpeg` i `image/png` (po sygnaturze bajtów, deklarowany content-type klienta jest ignorowany przez funkcje, bucket egzekwuje MIME). Flow 1: brak, zły typ lub za duży paragon → VALIDATION_ERROR na polu `receipt`. Flow 2: te same przypadki → IMAGE_INVALID.
 - `receipt` razem z `draft_id` → VALIDATION_ERROR na polu `receipt`. Żadnego z nich → VALIDATION_ERROR na polu `receipt`.
 - POST /products: E1 zwraca 201 `{product_id}`; od E2-02 `{product_id, warranties: [{type, period_months, expiry_date}]}`.
 - GET /products/:id: `{product_id, brand, model, serial_number, store_name, purchase_date, created_at, receipt_url, warranties, last_service_date}`; `receipt_url` podpisany na 900 s; `warranties` (od E2) posortowane po `type` alfabetycznie, każda `{type, period_months, expiry_date, remaining_days, state, terms}`; `last_service_date` (od E4) albo null.
@@ -188,7 +175,7 @@ OCR (Flow 2):
 
 Eksport (Flow 6):
 - `product_ids` deduplikowane; element niebędący dodatnią liczbą całkowitą albo > 500 id → VALIDATION_ERROR; `[]` → 422 EXPORT_EMPTY (logowane); cudzy lub nieistniejący produkt → PRODUCT_NOT_FOUND.
-- Plik w `exports/<unixSeconds>-<uuid>.<ext>`; `download_url` = `signedUrl(url, 86400)`, `expires_at` = teraz + 24 h (ISO 8601 UTC); linki do paragonów w dokumencie = `signedUrl(receipt, 86400)`. Kasowanie po 24 h: `purgeExpiredExports` co godzinę (w Supabase/S3 dodatkowo reguła lifecycle na `exports/`).
+- Plik w `exports/<unixSeconds>-<uuid>.<ext>`; `download_url` = `fileStore.signedUrl('exports', path, 86400)`, `expires_at` = teraz + 24 h (ISO 8601 UTC); linki do paragonów w dokumencie = `signedUrl(receipt, 86400)`. Kasowanie po 24 h: funkcja `purge-exports` co godzinę (cron).
 - CSV: kolumny ze specs/07 w tej kolejności, separator `,`, koniec linii `\n`, UTF-8 bez BOM, cudzysłowy RFC 4180 dla pól z przecinkiem, cudzysłowem lub nową linią; reguła apostrofu tylko dla pól tekstowych (brand, model, serial_number, store_name), stosowana przed cudzysłowami; `repairs_total_cost` z dwoma miejscami po przecinku (`0.00` gdy brak napraw); kolejność wierszy wg kolejności `product_ids`.
 - PDF: pdfkit z osadzonym fontem TTF obsługującym polskie znaki (z paczki npm, np. `dejavu-fonts-ttf`). Sekcja produktu: "<brand> <model>", pola produktu, linie "Commercial warranty: <active|expired>, expires <data>" albo "No commercial warranty", "Statutory warranty: <active|expired>, expires <data>", "Repairs:" z liniami "<data> | <opis> | <koszt> | <serwis>" albo "No repairs", "Receipt: <link>".
 - Ekran Export (mobile): podsumowanie z `getProduct` dla każdego wybranego id (brand, model, daty wygaśnięcia gwarancji, last service date). Lista: Export eksportuje zaznaczone produkty, a gdy nic nie zaznaczono, wszystkie aktualnie przefiltrowane.

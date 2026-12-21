@@ -1,3 +1,5 @@
+> UWAGA: architektura zmieniona na Supabase bez serwera HTTP. Ten plik opisuje semantykę z HLD; kontrakt techniczny (RPC, Edge Functions) jest w decisions.md i specs/10-supabase-adaptation.md i ma pierwszeństwo.
+
 # Technical decisions (z HLD)
 
 UWAGA: konkretne wybory wykonawcze dla harnessu (frameworki, adaptery, punkty styku testów) są w `decisions.md`. Ten plik to stan z tablicy; `decisions.md` ma pierwszeństwo przy konflikcie.
