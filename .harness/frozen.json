@@ -17,7 +17,7 @@
   ".claude/agents/test-author.md": "fb7137a42635bfc1672e88fe4f39e38aa948a001d2d493c8bee13281d3093ab2",
   "harness.js": "f707f2e9c72d51ed315f779a02311b006dd0cb0022685699599f018b417bf7e7",
   "scout.js": "6fa4d432980fe91cb9c1f068ede78945b0daa942fbf52b5ac00043ca362e409f",
-  "frozen.js": "e4586a4d7533e44fd2295be067502ba7c50f8602715e74c8bef86eee6c1cf77e",
+  "frozen.js": "a5f3e7bf3a63810e0008a3b54130a929c51cc5a4df6edaaf18431342bf3401ab",
   "scout-config.json": "a773a985b9ea9bf07b56d81430eef066514272cd6a8e126c48b0b7a1798bf166",
   "app/mobile/tests/frozen/E1-05-scaffold.test.tsx": "cd9b224367431303867e2095327397cbda931079ab39cb24d132ad2418564bac",
   "app/mobile/tests/frozen/E1-05-screens.test.tsx": "831b412bc2e9733af4c98ffcb1331333d6aec9b667cd3e8decd2f6c8bc8b8a02",
@@ -25,5 +25,12 @@
   "app/mobile/tests/frozen/E1-06-product-list.test.tsx": "6bd0de9461b0fc9c6ac166ad6c359e69fd1d504c2eb841b41e145e591bc61436",
   "app/mobile/tests/frozen/E1-07-delete-confirmation.test.tsx": "67ab71cbf92051836628752b530e7f1bcb539d043ed3e8c1ed63c4e904fdd7a3",
   "app/mobile/tests/frozen/E1-07-product-form.test.tsx": "a64816f9acf50fbe8abd2d76d6e0f390e497aba5c37bb924f6b0531ff850b992",
-  "specs/10-supabase-adaptation.md": "2d2ee8d47025229b9d162ac80248418188d38c2a5ee19f9d689357713c7f7c57"
+  "specs/10-supabase-adaptation.md": "2d2ee8d47025229b9d162ac80248418188d38c2a5ee19f9d689357713c7f7c57",
+  "app/supabase/tests/frozen/E0-01-functions.test.ts": "5a4fee980355dd63a3d9f6176410898fff1c7be0952e1dd8538a38c6c6631a40",
+  "app/supabase/tests/frozen/E0-01-rls.test.ts": "85cdd6590c0052b70077110911e99eda286be1bda9a2e87295531c348761d664",
+  "app/supabase/tests/frozen/E0-02-cron-net-vault.test.ts": "86539a1024398ecd149b0f45c68cbe68dfa846f24a622370230b31763a09014a",
+  "app/supabase/tests/frozen/E0-02-storage.test.ts": "b7f86dd41915f52723547333aedb89ed9ac4d55535965dc7cc28746460bcf536",
+  "app/supabase/tests/frozen/E0-03-foundation.test.ts": "bf5ae7b9896a8fb670c8f08eb86dc58a32c651b4e57014773f88f84ff4e06571",
+  "app/supabase/tests/frozen/E0-04-deps.test.ts": "495e5b7ebadbb92499826a413136bbc50b605145a43af369d635cc25c0499b06",
+  "app/supabase/tests/frozen/E0-04-fakes.test.ts": "b99e197ecca564fd3954466308c4fc96031aa600b6c7e26081f3e668b4f7d43e"
 }

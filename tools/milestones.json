@@ -82,5 +82,11 @@
     "phase": "Planning",
     "title": "Reset for the new run",
     "detail": "Old run (18 episodes, $18.41, Fastify back end) archived and tagged fastify-e1; mobile screens and their tests kept. Waiting for the first run of epic E0."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Run 2: epic E0 done (4/4 steps)",
+    "detail": "New foundation on Supabase: app/supabase with a test database on PGlite (Supabase auth, roles and RLS stubbed), storage/cron/net/vault stubs, foundation migration with error_logs and log_error, ports and fakes for Edge Functions. All four steps accepted on the first attempt, 107 tests green, about $4.45."
   }
 ]
