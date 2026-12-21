@@ -34,5 +34,29 @@
     "phase": "Planning",
     "title": "Plan refined by planning review (Opus 5.5)",
     "detail": "Fixed risks from frozen tests vs later epics, split large steps, added iOS-first and Expo SDK 58 decisions, Supabase-ready migrations. Plan: 39 steps, 7 epics + final."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "First run blocked: CLI too old for new models",
+    "detail": "Claude Code 2.1.267 rejected Opus/Sonnet 5.5 (needs 2.1.280+). Updated; harness now stops immediately on such API errors."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Wall in E0-02 resolved",
+    "detail": "Typing error in a frozen test (not in the implementation) fixed by hand; implementer then also fixed slow test DB setup after detective feedback."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Epic E0 done (5/5 steps)",
+    "detail": "Backend foundation: ports, DB adapters and migrations, app and auth, error handling, file storage, dev server. 207 backend tests green."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Manual check found a bug the tests missed",
+    "detail": "npm run dev failed on a fresh checkout (data dir not created). Fixed with a regression test; commits now use the owner's git identity."
   }
 ]

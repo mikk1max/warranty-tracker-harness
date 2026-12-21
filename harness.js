@@ -22,7 +22,7 @@ const EXIT = { ok: 0, usage: 1, walled: 2, fatal: 3, limit: 4 };
 const log = (...a) => console.log(`[harness ${new Date().toISOString().slice(11, 19)}]`, ...a);
 const read = (f) => fs.readFileSync(f, 'utf8');
 
-const FATAL_RE = /rate.?limit|429|usage limit|credit balance|quota|overloaded|invalid api key|authentication|not logged in|please run \/login/i;
+const FATAL_RE = /rate.?limit|429|usage limit|credit balance|quota|overloaded|invalid api key|authentication|not logged in|please run \/login|does not support this model|claude update|api error: 40[0-4]/i;
 
 function runSession({ role, prompt, epDir, cfg, limits }) {
   const rc = cfg.roles[role];
@@ -135,7 +135,7 @@ async function commit(step, cfg) {
   const diff = await g('diff --cached --quiet');
   if (diff.code === 0) return;
   const msg = `feat: ${step.id} ${step.title}`.replace(/[^A-Za-z0-9 ._:,()+\/-]/g, '');
-  const c = await g(`-c user.name=harness -c user.email=harness@local commit -q -m "${msg}"`);
+  const c = await g(`commit -q -m "${msg}"`);
   if (c.code !== 0) log('commit failed:', tail(c.output, 300));
 }
 

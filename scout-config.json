@@ -5,28 +5,28 @@
       "effort": "medium",
       "maxTurns": 80,
       "maxBudgetUsd": 3,
-      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(git -C app *)"
+      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(git -C app *) Bash(cat *) Bash(head *) Bash(tail *) Bash(git -C app check-ignore *)"
     },
     "implementer": {
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "maxTurns": 200,
       "maxBudgetUsd": 8,
-      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(rm *) Bash(mv *) Bash(cp *) Bash(git -C app *) Bash(cd *)"
+      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(rm *) Bash(mv *) Bash(cp *) Bash(git -C app *) Bash(cd *) Bash(cat *) Bash(head *) Bash(tail *) Bash(git -C app check-ignore *)"
     },
     "release-manager": {
       "model": "claude-haiku-5-5",
       "effort": "low",
       "maxTurns": 40,
       "maxBudgetUsd": 1,
-      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(cat *)"
+      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(cat *) Bash(cat *) Bash(head *) Bash(tail *) Bash(git -C app check-ignore *)"
     },
     "detektyw": {
       "model": "claude-opus-5-5",
       "effort": "medium",
       "maxTurns": 60,
       "maxBudgetUsd": 3,
-      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(npm *) Bash(npx *) Bash(node *)"
+      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(npm *) Bash(npx *) Bash(node *) Bash(cat *) Bash(head *) Bash(tail *) Bash(git -C app check-ignore *)"
     }
   },
   "limits": {
