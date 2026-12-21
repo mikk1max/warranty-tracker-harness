@@ -39,14 +39,14 @@
   },
   "regression": [
     {
-      "name": "backend typecheck",
-      "if": "app/backend/package.json",
-      "cmd": "npm --prefix app/backend run typecheck"
+      "name": "supabase typecheck",
+      "if": "app/supabase/package.json",
+      "cmd": "npm --prefix app/supabase run typecheck"
     },
     {
-      "name": "backend tests",
-      "if": "app/backend/package.json",
-      "cmd": "npm --prefix app/backend test"
+      "name": "supabase tests",
+      "if": "app/supabase/package.json",
+      "cmd": "npm --prefix app/supabase test"
     },
     {
       "name": "mobile typecheck",

@@ -198,6 +198,9 @@ async function run(args) {
   frozen.refreezeProtected();
   const unreg = frozen.registerNewTests();
   if (unreg.length) log(`registered ${unreg.length} existing test file(s) as frozen`);
+  // restore only: a frozen test deleted or edited outside `refreeze` comes back
+  const restored = frozen.verify({ allowNewTests: true });
+  if (restored.length) log(`restored at start: ${restored.join('; ')}`);
   fs.mkdirSync(`${ROOT}/.harness`, { recursive: true });
   fs.writeFileSync(P.cfg, JSON.stringify(cfgSrc, null, 2));
   const cfg = cfgSrc;
@@ -350,9 +353,11 @@ if (args.cmd === 'run') {
   status(parsePlan(read(P.plan)), loadState(P.state));
 } else if (args.cmd === 'refreeze') {
   const f = new Frozen(ROOT);
+  const pruned = f.pruneMissing();
   f.refreezeProtected();
   for (const t of f.expand(TEST_DIRS)) f.register(t);
   f.save();
+  if (pruned.length) console.log(`Forgot ${pruned.length} deleted file(s):\n${pruned.map((p) => `  ${p}`).join('\n')}`);
   console.log('Protected files and frozen tests refrozen from the current state on disk.');
 } else {
   console.log('Usage: node harness.js run [--epic E0] [--max-episodes N] [--note "..."] | status | refreeze');

@@ -8,7 +8,7 @@ Jesteś jedną z ról harnessu (test-author, implementer, release-manager, detek
 
 - `goal.md`, `decisions.md`, `specs/`: zamrożone, tylko do czytania.
 - `plan.md`: edytuje wyłącznie harness (scout).
-- `app/`: kod aplikacji (osobne repo git). `app/backend/tests/frozen/` i `app/mobile/tests/frozen/` to zamrożone kryteria: pisze je tylko test-author, tylko dodając nowe pliki.
+- `app/`: kod aplikacji (osobne repo git): `app/supabase/` (migracje SQL, Edge Functions, testy PGlite/vitest) i `app/mobile/` (Expo). `app/supabase/tests/frozen/` i `app/mobile/tests/frozen/` to zamrożone kryteria: pisze je tylko test-author, tylko dodając nowe pliki.
 - `episodes/episode-N/`: sygnały i logi epizodu. Zapisujesz tylko własny plik sygnału.
 
 ## Zasady wspólne
@@ -18,4 +18,4 @@ Jesteś jedną z ról harnessu (test-author, implementer, release-manager, detek
 - Nie pytasz człowieka. Brak informacji: wybierz najprostszą opcję zgodną z `decisions.md` i `specs/`, zapisz decyzję w sygnale.
 - Kod i identyfikatory po angielsku. Komentarze bardzo krótkie albo wcale; pomijaj, gdy nazwy i logika są jasne. Nazwy i komunikaty UI po angielsku.
 - Ostatnia czynność sesji to zapis pliku sygnału we wskazanej ścieżce, dokładnie w formacie z twojej roli. Sesja bez pliku sygnału liczy się jako nieudana.
-- Nie używaj sieci poza `npm install` i `npx`. Nie zakładaj kont ani kluczy zewnętrznych.
+- Nie używaj sieci poza `npm install` i `npx`. Nie zakładaj kont ani kluczy zewnętrznych. Nie uruchamiaj Dockera ani `supabase start`: SQL testujesz na PGlite, Edge Functions w Node.

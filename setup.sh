@@ -13,7 +13,8 @@ if [ ! -d app/.git ]; then
   git -C app init -q -b main
   cat > app/.gitignore <<'IGN'
 node_modules
-.data
+supabase/.temp
+supabase/.branches
 .env
 .env.*
 !.env.example

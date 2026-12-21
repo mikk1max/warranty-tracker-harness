@@ -3,3 +3,4 @@ app/
 .harness/config.snapshot.json
 .DS_Store
 node_modules
+archive/

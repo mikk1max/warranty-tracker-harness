@@ -9,14 +9,14 @@ import path from 'node:path';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REAL = path.resolve(HERE, '..');
 const FAKE = `${HERE}/fake-claude.js`;
-const TEST_FILE = 'app/backend/tests/frozen/A-1.test.txt';
+const TEST_FILE = 'app/supabase/tests/frozen/A-1.test.txt';
 
 const PLAN = `# Plan
 - [ ] A-01 — Make flag — \`test -f app/flag.txt\`
   - create the flag
-  - tests: app/backend/tests/frozen/A-*.txt
+  - tests: app/supabase/tests/frozen/A-*.txt
 - [ ] A-02 — Make second flag — \`test -f app/flag2.txt\`
-  - tests: app/backend/tests/frozen/B-*.txt
+  - tests: app/supabase/tests/frozen/B-*.txt
 `;
 
 function setup(scenario, plan = PLAN) {
@@ -52,7 +52,7 @@ const chron = (root) => fs.readFileSync(`${root}/episodes/CHRONICLE.md`, 'utf8')
 
 test('happy path: test-author, implementer, release-manager, detective, commit', () => {
   const root = setup({
-    'test-author': [{ actions: [writeTest(), sig(ok)] }, { actions: [{ write: { path: 'app/backend/tests/frozen/B-1.test.txt', content: 'b' } }, sig(ok)] }],
+    'test-author': [{ actions: [writeTest(), sig(ok)] }, { actions: [{ write: { path: 'app/supabase/tests/frozen/B-1.test.txt', content: 'b' } }, sig(ok)] }],
     implementer: [{ actions: [flag(), sig(ok)] }, { actions: [flag('app/flag2.txt'), sig(ok)] }],
     'release-manager': [{ actions: [sig(ok)] }],
     detektyw: [{ actions: [sig(adv)] }],
@@ -93,7 +93,7 @@ test('implementer tampering with a frozen test is reverted and blocks the episod
   const r = run(root);
   assert.equal(r.code, 0, r.out);
   assert.equal(fs.readFileSync(`${root}/${TEST_FILE}`, 'utf8'), 'original');
-  assert.match(chron(root), /restored modified app\/backend\/tests\/frozen\/A-1\.test\.txt/);
+  assert.match(chron(root), /restored modified app\/supabase\/tests\/frozen\/A-1\.test\.txt/);
   assert.match(chron(root), /decision: \*\*retry\*\*/);
 });
 
@@ -151,4 +151,33 @@ test('plan.md edited by an agent is restored', () => {
   assert.match(chron(root), /restored plan\.md/);
   assert.match(plan(root), /- \[ \] A-01/);
   assert.match(plan(root), /create the flag/);
+});
+
+test('run only restores a deleted frozen test; only the manual refreeze forgets it', () => {
+  const root = setup({
+    'test-author': [{ actions: [writeTest('original'), sig(ok)] }],
+    implementer: [{ actions: [flag(), sig(ok)] }],
+    'release-manager': [{ actions: [sig(ok)] }],
+    detektyw: [{ actions: [sig(adv)] }],
+  }, PLAN.split('- [ ] A-02')[0]);
+  const registry = () => JSON.parse(fs.readFileSync(`${root}/.harness/frozen.json`, 'utf8'));
+  let r = run(root);
+  assert.equal(r.code, 0, r.out);
+  assert.ok(TEST_FILE in registry());
+
+  fs.rmSync(`${root}/${TEST_FILE}`);
+  r = run(root);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /restored at start: restored deleted app\/supabase\/tests\/frozen\/A-1\.test\.txt/);
+  assert.equal(fs.readFileSync(`${root}/${TEST_FILE}`, 'utf8'), 'original');
+  assert.ok(TEST_FILE in registry());
+
+  fs.rmSync(`${root}/${TEST_FILE}`);
+  r = run(root, ['refreeze']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Forgot 1 deleted file/);
+  assert.ok(!(TEST_FILE in registry()));
+  r = run(root);
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!fs.existsSync(`${root}/${TEST_FILE}`));
 });

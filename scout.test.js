@@ -8,7 +8,7 @@ import { Frozen } from './frozen.js';
 const PLAN = `# Plan
 - [x] E0-01 — First — \`echo ok\`
   - desc one
-  - tests: app/backend/tests/frozen/E0-01-*.test.ts
+  - tests: app/supabase/tests/frozen/E0-01-*.test.ts
 - [ ] E0-02 — Second thing — \`npm test -- E0-02\`
   - desc two
   - tests: a/x-*.ts, b/y-*.ts
@@ -110,26 +110,51 @@ test('Frozen restores modified/deleted tests, removes unregistered and protected
   const w = (p, c) => { fs.mkdirSync(`${dir}/${p.split('/').slice(0, -1).join('/')}`, { recursive: true }); fs.writeFileSync(`${dir}/${p}`, c); };
   w('goal.md', 'goal');
   w('specs/a.md', 'spec');
-  w('app/backend/tests/frozen/T-1.test.ts', 'original');
+  w('app/supabase/tests/frozen/T-1.test.ts', 'original');
   const f = new Frozen(dir);
   f.refreezeProtected();
   f.registerNewTests();
   assert.deepEqual(f.verify(), []);
 
-  w('app/backend/tests/frozen/T-1.test.ts', 'cheat');
+  w('app/supabase/tests/frozen/T-1.test.ts', 'cheat');
   w('goal.md', 'changed');
   fs.rmSync(`${dir}/specs/a.md`);
-  w('app/backend/tests/frozen/T-2.test.ts', 'new');
+  w('app/supabase/tests/frozen/T-2.test.ts', 'new');
   w('specs/extra.md', 'extra');
   const v = f.verify();
   assert.equal(v.length, 5);
-  assert.equal(fs.readFileSync(`${dir}/app/backend/tests/frozen/T-1.test.ts`, 'utf8'), 'original');
+  assert.equal(fs.readFileSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`, 'utf8'), 'original');
   assert.equal(fs.readFileSync(`${dir}/goal.md`, 'utf8'), 'goal');
   assert.ok(fs.existsSync(`${dir}/specs/a.md`));
-  assert.ok(!fs.existsSync(`${dir}/app/backend/tests/frozen/T-2.test.ts`));
+  assert.ok(!fs.existsSync(`${dir}/app/supabase/tests/frozen/T-2.test.ts`));
   assert.ok(!fs.existsSync(`${dir}/specs/extra.md`));
   assert.deepEqual(f.verify(), []);
 
-  w('app/backend/tests/frozen/T-3.test.ts', 'new');
+  w('app/supabase/tests/frozen/T-3.test.ts', 'new');
   assert.deepEqual(f.verify({ allowNewTests: true }), []);
+});
+
+test('Frozen.pruneMissing forgets deleted files; verify alone restores them', () => {
+  const dir = fs.mkdtempSync(`${os.tmpdir()}/prn-`);
+  const w = (p, c) => { fs.mkdirSync(`${dir}/${p.split('/').slice(0, -1).join('/')}`, { recursive: true }); fs.writeFileSync(`${dir}/${p}`, c); };
+  w('goal.md', 'goal');
+  w('app/supabase/tests/frozen/T-1.test.ts', 'one');
+  w('app/mobile/tests/frozen/M-1.test.tsx', 'm');
+  const f = new Frozen(dir);
+  f.refreezeProtected();
+  f.registerNewTests();
+
+  fs.rmSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`);
+  f.refreezeProtected();
+  assert.deepEqual(f.verify({ allowNewTests: true }), ['restored deleted app/supabase/tests/frozen/T-1.test.ts']);
+  assert.equal(fs.readFileSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`, 'utf8'), 'one');
+
+  fs.rmSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`);
+  assert.deepEqual(f.pruneMissing(), ['app/supabase/tests/frozen/T-1.test.ts']);
+  assert.ok(!fs.existsSync(`${dir}/.harness/frozen-copies/app/supabase/tests/frozen/T-1.test.ts`));
+  const reloaded = new Frozen(dir);
+  assert.ok(!('app/supabase/tests/frozen/T-1.test.ts' in reloaded.reg));
+  assert.ok('app/mobile/tests/frozen/M-1.test.tsx' in reloaded.reg);
+  assert.deepEqual(reloaded.verify(), []);
+  assert.ok(!fs.existsSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`));
 });

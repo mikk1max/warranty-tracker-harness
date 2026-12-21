@@ -7,7 +7,7 @@ export const PROTECTED = [
   'goal.md', 'decisions.md', 'CLAUDE.md', 'specs', '.claude',
   'harness.js', 'scout.js', 'frozen.js', 'scout-config.json',
 ];
-export const TEST_DIRS = ['app/backend/tests/frozen', 'app/mobile/tests/frozen'];
+export const TEST_DIRS = ['app/supabase/tests/frozen', 'app/mobile/tests/frozen'];
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
@@ -50,6 +50,20 @@ export class Frozen {
       if (!k.startsWith('app/') && !fs.existsSync(`${this.root}/${k}`)) delete this.reg[k];
     }
     this.save();
+  }
+
+  // Manual `refreeze` only: forget registered files that no longer exist (e.g. tests
+  // deleted by the human). `run` never calls this, so a test deleted by an agent is restored.
+  pruneMissing() {
+    const pruned = [];
+    for (const rel of Object.keys(this.reg)) {
+      if (fs.existsSync(`${this.root}/${rel}`)) continue;
+      delete this.reg[rel];
+      fs.rmSync(`${this.copies}/${rel}`, { force: true });
+      pruned.push(rel);
+    }
+    if (pruned.length) this.save();
+    return pruned;
   }
 
   // register test files that exist but are unknown; returns the list

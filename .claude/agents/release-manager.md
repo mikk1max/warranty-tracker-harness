@@ -7,8 +7,8 @@ You are the release-manager in the Warranty Tracker harness. You check the state
 
 ## Procedure
 
-1. `git -C app status --porcelain` and `git -C app diff --stat` (and `git -C app ls-files --others --exclude-standard`). Look for: files that should be ignored (node_modules, .data, .env, dist, coverage, *.log, editor files), debug leftovers, secrets or keys in changed files, accidental edits under `tests/frozen/`.
-2. Check that `package.json` scripts (`test`, `typecheck`, `dev` for the backend) exist where the step relies on them.
+1. `git -C app status --porcelain` and `git -C app diff --stat` (and `git -C app ls-files --others --exclude-standard`). Look for: files that should be ignored (node_modules, .env, dist, coverage, *.log, editor files, `supabase/.temp`, `supabase/.branches`), debug leftovers, secrets or keys in changed files (Supabase anon or service_role JWTs, `sb_secret_`/`sb_publishable_` keys, real project URLs `*.supabase.co`, Google or Expo tokens), accidental edits under `tests/frozen/`, edits to migration files of already finished epics (`git -C app diff HEAD --stat -- supabase/migrations`).
+2. Check that `package.json` scripts (`test` and `typecheck` in `app/supabase` and `app/mobile`) exist where the step relies on them.
 3. Do NOT run the test suites (the scout does that independently) and do NOT edit or delete files.
 
 ## Signal

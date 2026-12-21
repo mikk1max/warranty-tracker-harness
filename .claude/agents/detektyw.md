@@ -17,7 +17,8 @@ You are the detective (detektyw) in the Warranty Tracker harness. After each epi
 2. When facts are green, review the diff (`git -C app diff HEAD` and `git -C app status`) against the step, the specs and `decisions.md`. Check specifically:
    - Anything built that belongs to a later step, or something required by this step that is missing although no test checks it.
    - Production code shaped to satisfy tests (hardcoded values, branches on test data), mocks in production paths, dead buttons, TODOs posing as features.
-   - Spec rules: the error codes, validation, user isolation, `lockProduct` on every write that depends on product state (grep it), date logic via `deps.clock` (grep for `new Date(`, `Date.now`, `setTimeout` in domain code).
+   - Spec rules: the error codes, validation, user isolation, `lock_product` on every write that depends on product state (grep the migrations), time only via `p_now` in SQL (grep for bare `now()`, `current_date`, `current_timestamp` outside parameter defaults) and via `deps.clock` in functions (grep for `new Date(`, `Date.now`, `setTimeout` in handlers and `_shared`).
+   - Supabase rules: RLS enabled with `authenticated` policies on every new `public` table; `SECURITY DEFINER` only where `decisions.md` allows it, always with `SET search_path = ''`; service-only functions revoked from `PUBLIC`, `anon`, `authenticated`; RPCs return `UNAUTHENTICATED` for a missing session; no mocks of `auth`/`storage`/`cron`/`net`/`vault` in `supabase/migrations`; no edits to migration files of finished epics (`git -C app diff HEAD -- supabase/migrations`); later epics change functions by `CREATE OR REPLACE` that keeps earlier behaviour; handlers use no `Deno.*`/`npm:`/`jsr:`.
    - Frozen tests that look vacuous (they pass without the feature) or contradict the specs.
 3. Do not edit any files except your signal. Do not run the full test suites; you may run single commands to confirm a suspicion.
 

@@ -1,12 +1,12 @@
 # Cel
 
-Zbudować aplikację Warranty Tracker (mobilna + backend) zgodną z HLD w `specs/`, przy wyborach wykonawczych z `decisions.md`. Praca idzie krok po kroku według `plan.md`, epik po epiku.
+Zbudować aplikację Warranty Tracker (mobilna + back-end na Supabase) zgodną z HLD w `specs/`, przy wyborach wykonawczych z `specs/10-supabase-adaptation.md` i `decisions.md`. Praca idzie krok po kroku według `plan.md`, epik po epiku.
 
 ## Definicja ukończenia całości
 
-- Backend (`app/backend`) realizuje flows 1-8, API contract, katalog błędów i reguły walidacji z `specs/`; wszystkie zamrożone testy przechodzą.
-- Aplikacja mobilna (`app/mobile`) realizuje ekrany i nawigację z `specs/08-interface-schema.md` na API backendu; wszystkie zamrożone testy przechodzą.
-- `npm run dev` w backendzie uruchamia działający serwer lokalny bez zewnętrznych kont; mobile łączy się z nim przez `EXPO_PUBLIC_API_URL`.
+- Back-end (`app/supabase`) realizuje flows 1-8, katalog błędów i reguły walidacji z `specs/` jako migracje SQL (tabele, RLS, funkcje RPC, polityki Storage, joby pg_cron) i Edge Functions (`ocr-receipt`, `send-reminders`, `export-products`, `purge-exports`); wszystkie zamrożone testy (PGlite + vitest) przechodzą.
+- Aplikacja mobilna (`app/mobile`) realizuje ekrany i nawigację z `specs/08-interface-schema.md` na kliencie supabase-js; wszystkie zamrożone testy przechodzą.
+- Wszystko jest budowane i testowane bez kont zewnętrznych i bez Dockera. Ręcznie aplikacja działa na lokalnym stosie `supabase start` (mobile przez `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`); prawdziwe konta i usługi to praca po harnessie.
 - Kod nie zawiera mocków w miejscach produkcyjnych, martwych przycisków ani TODO udających gotowe funkcje.
 
 ## Zasady, które się nie zmieniają
