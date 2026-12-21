@@ -134,7 +134,7 @@ async function commit(step, cfg) {
   await g('add -A');
   const diff = await g('diff --cached --quiet');
   if (diff.code === 0) return;
-  const msg = `feat: ${step.id} ${step.title}`.replace(/"/g, "'");
+  const msg = `feat: ${step.id} ${step.title}`.replace(/[^A-Za-z0-9 ._:,()+\/-]/g, '');
   const c = await g(`-c user.name=harness -c user.email=harness@local commit -q -m "${msg}"`);
   if (c.code !== 0) log('commit failed:', tail(c.output, 300));
 }

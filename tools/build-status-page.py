@@ -65,7 +65,7 @@ def history():
 def milestones():
     return '\n'.join(f'<tr><td class="nw">{E(m["date"])}</td><td>{E(m["phase"])}</td><td><b>{E(m["title"])}</b><div class="meta">{E(m["detail"])}</div></td></tr>' for m in ms[::-1])
 
-if wall: banner = f'BLOCKED at {wall["step"]}'; lead = E(wall['reason'])
+if wall: banner = 'BLOCKED at ' + wall['step']; lead = E(wall['reason'])
 elif state['episode']==0: banner = 'PLANNING DONE · IMPLEMENTATION NOT STARTED'; lead = 'Harness ready, plan reviewed. Waiting for the first run (epic E0).'
 elif nxt: banner = f'IMPLEMENTATION · {nxt["id"].split("-")[0]}'; lead = f'Current step: {E(nxt["id"])} — {E(nxt["title"])}'
 else: banner = 'ALL STEPS DONE'; lead = 'Plan complete.'
@@ -80,7 +80,7 @@ else:
 
 page_state = json.dumps({'as_of': now, 'done': done, 'total': len(steps), 'episodes': state['episode'], 'cost_usd': round(state['cost'],2), 'steps': {s['id']: status(s) for s in steps}}).replace('<', '\\u003c')
 TPL = rd('tools/status-template.html')
-for k, v in {'{{NOW}}':now,'{{BANNER}}':E(banner) if not wall else banner,'{{LEAD}}':lead,'{{DONE}}':str(done),'{{TOTAL}}':str(len(steps)),
+for k, v in {'{{NOW}}':now,'{{BANNER}}':E(banner),'{{LEAD}}':lead,'{{DONE}}':str(done),'{{TOTAL}}':str(len(steps)),
              '{{EPISODES}}':str(state['episode']),'{{COST}}':f'{state["cost"]:.2f}','{{NEXT_COUNT}}':f'{len(nexts)} items' if nexts else 'none pending',
              '{{NEXTS}}':'\n'.join(nexts),'{{EPICS}}':epic_rows(),'{{STEPS}}':step_rows(),'{{HISTORY}}':history(),'{{MILESTONES}}':milestones(),'{{STATE}}':page_state}.items():
     TPL = TPL.replace(k, v)
