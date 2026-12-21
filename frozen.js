@@ -56,10 +56,19 @@ export class Frozen {
   // deleted by the human). `run` never calls this, so a test deleted by an agent is restored.
   pruneMissing() {
     const pruned = [];
+    const inside = (base, rel) => {
+      const full = path.resolve(base, rel);
+      return !path.isAbsolute(rel) && full.startsWith(path.resolve(base) + path.sep);
+    };
     for (const rel of Object.keys(this.reg)) {
-      if (fs.existsSync(`${this.root}/${rel}`)) continue;
+      if (!inside(this.root, rel) || !inside(this.copies, rel)) {
+        delete this.reg[rel];
+        pruned.push(rel);
+        continue;
+      }
+      if (fs.existsSync(path.resolve(this.root, rel))) continue;
       delete this.reg[rel];
-      fs.rmSync(`${this.copies}/${rel}`, { force: true });
+      fs.rmSync(path.resolve(this.copies, rel), { force: true });
       pruned.push(rel);
     }
     if (pruned.length) this.save();
