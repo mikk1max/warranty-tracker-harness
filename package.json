@@ -1,0 +1,9 @@
+{
+  "name": "warranty-tracker-harness",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scout.test.js test/harness.test.js",
+    "status": "node harness.js status"
+  }
+}

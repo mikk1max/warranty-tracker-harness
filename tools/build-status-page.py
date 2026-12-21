@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Builds the status page (single HTML file) from plan.md, .harness/scout-state.json,
+episodes/CHRONICLE.md and tools/milestones.json. Usage: python3 tools/build-status-page.py OUT.html"""
+import html, json, re, sys, os, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+E = html.escape
+def rd(p, d=''):
+    try: return open(os.path.join(ROOT, p), encoding='utf8').read()
+    except FileNotFoundError: return d
+
+EPICS = {'E0':'Foundation','E1':'Products','E2':'Warranties','E3':'Notifications','E4':'Repairs','E5':'OCR','E6':'Export','EZ':'Final'}
+STEP = re.compile(r'^- \[( |x)\] (\S+) — (.+?)(?: — `(.*)`)?\s*$')
+steps, cur = [], None
+for line in rd('plan.md').split('\n'):
+    m = STEP.match(line)
+    if m: cur = dict(id=m[2], title=m[3], done=m[1]=='x', desc=[]); steps.append(cur); continue
+    if cur and re.match(r'^\s+\S', line):
+        t = line.strip().lstrip('- ').strip()
+        if not t.startswith('tests:'): cur['desc'].append(t)
+state = json.loads(rd('.harness/scout-state.json', '{"episode":0,"steps":{},"cost":0,"wall":null}'))
+wall = state.get('wall')
+nxt = next((s for s in steps if not s['done']), None)
+def status(s):
+    if s['done']: return 'done'
+    if wall and wall['step']==s['id']: return 'blocked'
+    if s is nxt and state['episode']>0: return 'in progress'
+    return 'next'
+PILL = {'done':'done','blocked':'warn','in progress':'now','next':'next'}
+done = sum(s['done'] for s in steps)
+now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+
+# chronicle -> episodes
+chron = rd('episodes/CHRONICLE.md')
+eps = []
+for blk in re.split(r'(?m)^## ', chron):
+    if not blk.strip(): continue
+    head, *rest = blk.split('\n')
+    eps.append((head.strip(), [r.strip() for r in rest if r.strip()]))
+ms = json.loads(rd('tools/milestones.json', '[]'))
+
+def epic_rows():
+    out = []
+    for k, name in EPICS.items():
+        es = [s for s in steps if s['id'].split('-')[0]==k]
+        if not es: continue
+        d = sum(s['done'] for s in es); pct = int(100*d/len(es))
+        out.append(f'<tr><td>{k}</td><td>{E(name)}</td><td>{d}/{len(es)}</td><td><div class="bar"><i style="width:{pct}%"></i></div></td></tr>')
+    return '\n'.join(out)
+
+def step_rows():
+    out = []
+    for s in steps:
+        st = status(s); desc = ' '.join(s['desc'])
+        out.append(f'<tr><td><code>{E(s["id"])}</code></td><td><b>{E(s["title"])}</b><div class="meta">{E(desc)}</div></td><td><span class="pill {PILL[st]}">{st}</span></td></tr>')
+    return '\n'.join(out)
+
+def history():
+    out = []
+    for e in eps[::-1]:
+        body = ''.join(f'<li>{E(r.lstrip("- ").strip())}</li>' for r in e[1])
+        out.append(f'<details><summary>{E(e[0])}</summary><ul>{body}</ul></details>')
+    if not out: out.append('<p class="meta">No implementation episodes yet. Each harness episode (one attempt at one step) will appear here, newest first, with the verdict, test results and detective notes.</p>')
+    return '\n'.join(out)
+
+def milestones():
+    return '\n'.join(f'<tr><td class="nw">{E(m["date"])}</td><td>{E(m["phase"])}</td><td><b>{E(m["title"])}</b><div class="meta">{E(m["detail"])}</div></td></tr>' for m in ms[::-1])
+
+if wall: banner = f'BLOCKED at {wall["step"]}'; lead = E(wall['reason'])
+elif state['episode']==0: banner = 'PLANNING DONE · IMPLEMENTATION NOT STARTED'; lead = 'Harness ready, plan reviewed. Waiting for the first run (epic E0).'
+elif nxt: banner = f'IMPLEMENTATION · {nxt["id"].split("-")[0]}'; lead = f'Current step: {E(nxt["id"])} — {E(nxt["title"])}'
+else: banner = 'ALL STEPS DONE'; lead = 'Plan complete.'
+if state['episode']==0:
+    nexts = ['<li><span class="who">Owner</span> — review and approve <code>decisions.md</code> (it freezes at first run) <span class="meta">— unblocks the first run</span></li>',
+             '<li><span class="who">Owner</span> — commit and push the harness repo, run <code>./setup.sh</code> <span class="meta">— prepares the app repo and freezes protected files</span></li>',
+             '<li><span class="who">Owner</span> — <code>node harness.js run --epic E0</code>, watching the first epic <span class="meta">— backend foundation: errors, storage, dev server</span></li>']
+elif wall:
+    nexts = [f'<li><span class="who">Owner</span> — decide and run <code>node harness.js run --note "..."</code> <span class="meta">— {E(wall["reason"])}</span></li>']
+else:
+    nexts = [f'<li><span class="who">Harness</span> — continue with {E(nxt["id"])} <span class="meta">— {E(nxt["title"])}</span></li>'] if nxt else []
+
+page_state = json.dumps({'as_of': now, 'done': done, 'total': len(steps), 'episodes': state['episode'], 'cost_usd': round(state['cost'],2), 'steps': {s['id']: status(s) for s in steps}}).replace('<', '\\u003c')
+TPL = rd('tools/status-template.html')
+for k, v in {'{{NOW}}':now,'{{BANNER}}':E(banner) if not wall else banner,'{{LEAD}}':lead,'{{DONE}}':str(done),'{{TOTAL}}':str(len(steps)),
+             '{{EPISODES}}':str(state['episode']),'{{COST}}':f'{state["cost"]:.2f}','{{NEXT_COUNT}}':f'{len(nexts)} items' if nexts else 'none pending',
+             '{{NEXTS}}':'\n'.join(nexts),'{{EPICS}}':epic_rows(),'{{STEPS}}':step_rows(),'{{HISTORY}}':history(),'{{MILESTONES}}':milestones(),'{{STATE}}':page_state}.items():
+    TPL = TPL.replace(k, v)
+open(sys.argv[1], 'w', encoding='utf8').write(TPL)
+print('written', sys.argv[1], f'{done}/{len(steps)}')

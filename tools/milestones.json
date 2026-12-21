@@ -1,0 +1,7 @@
+[
+  {"date": "2026-12-21", "phase": "Planning", "title": "HLD turned into specs", "detail": "Miro HLD (8 flows, DDL, API contract, error catalog, validation, epics) extracted to specs/01-09, goal.md and decisions.md."},
+  {"date": "2026-12-21", "phase": "Planning", "title": "Agent harness built", "detail": "Scout + 4 roles (test-author, implementer, release-manager, detective), frozen tests, limits. 20 self-tests pass."},
+  {"date": "2026-12-21", "phase": "Planning", "title": "Harness and plan reviewed against the HLD PDF", "detail": "Specs match the PDF, Flow 2 confirmed. Fixed plan contradictions (receipt required in E1-01, receipt not replaceable in E1-03), added E0-04 (dev server), completed E3-01, E5-02, E6-02. Plan: 35 steps, 7 epics."},
+  {"date": "2026-12-21", "phase": "Planning", "title": "Model allocation set", "detail": "Planning and review: Opus 5.5. Implementation: Sonnet 5.5 (medium). Hygiene check: Haiku 5.5. Test-author and detective on Opus 5.5 (medium)."},
+  {"date": "2026-12-21", "phase": "Planning", "title": "GitHub repo for the harness created", "detail": "github.com/mikk1max/warranty-tracker-harness. The app itself will live in a separate repo (app/)."}
+]

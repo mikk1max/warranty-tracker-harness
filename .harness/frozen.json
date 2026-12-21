@@ -1,0 +1,22 @@
+{
+  "goal.md": "3ecc5d75ac10d6f75869ae06833e99b50b0f3923a9b7c624483775ac8d51edd2",
+  "decisions.md": "3de923b0bd2a996514688d7b24eceb987409cf8a43a56aea3df7fd28685dde35",
+  "CLAUDE.md": "ec0f7972b5a21bf8b3c82f0df2773a47594677b42a8e0bef69bd7f5ef81b3728",
+  "specs/01-scope-and-assumptions.md": "9f2f430ef5bd6f885ee08e9771d28ae4a24ec6ab2707b34911ca9305f603263f",
+  "specs/02-flows.md": "de97201006748e0452e263d87cd62095dc6c89d0faae4eb2553604b69a1bbac6",
+  "specs/03-database.sql": "b862699cc80887c81ad9a8c89b806b87621fbbca69fe8d4f574b556de524fd07",
+  "specs/04-validation-rules.md": "c12f6631ef5aa21581a2dc878f2690ce66077b58b9d75147f0b54f971d204a25",
+  "specs/05-error-catalog.md": "5f48d3ae44cd9b232e02817676efa5c51ff69044fde264e4bf314296ed686214",
+  "specs/06-api-contract.md": "6b4ab3973ea3e415507e2264d381a0fc6af0e2c05d787774b611c3d56f5f2785",
+  "specs/07-technical-decisions.md": "bd199a86c1eef061d1b86e7ee05aa49b261d0ccf5de6fd06d53a5ecf13ef1c8a",
+  "specs/08-interface-schema.md": "4914a93d8a1f37043a3e0ad0860a16fbc03740318e27d9e3d4cc9a52e61b9830",
+  "specs/09-epics-and-acceptance.md": "41ca2d90a947822467eef085cea20b1f1ebe2e4aeecc23ff2e140dc61803deda",
+  ".claude/agents/detektyw.md": "44f6debc01b38d07575302eeda04431b436a8b53d37b06fc3afc386bbf75db0d",
+  ".claude/agents/implementer.md": "8e25e055c7a2578a3bd7d200482fc771c4aba8d67e8a0cf09f2dc3f3ea244c73",
+  ".claude/agents/release-manager.md": "5575ebcb427dafcd6bd7c4e660363d8844be5392c6c1547ea3da964be19df384",
+  ".claude/agents/test-author.md": "2a6c162ece4740831882f4502f9a37cb8d90990fa53230ecfdc074aa44158da5",
+  "harness.js": "2cb57caebe24d7a9391c7136cc2f02e255a28aee0ed9304fac782b9c7d30a246",
+  "scout.js": "6fa4d432980fe91cb9c1f068ede78945b0daa942fbf52b5ac00043ca362e409f",
+  "frozen.js": "9722444641c7147958c6d09a9814417e29537b2245f2583ead7ccdb0107d6e55",
+  "scout-config.json": "702e90076058239403694e09f45f7e0107b77401cfdc0e0677cdecbefaafd70c"
+}

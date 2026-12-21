@@ -1,0 +1,63 @@
+{
+  "roles": {
+    "test-author": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "maxTurns": 80,
+      "maxBudgetUsd": 3,
+      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(git -C app *)"
+    },
+    "implementer": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "maxTurns": 200,
+      "maxBudgetUsd": 8,
+      "tools": "Read Glob Grep Edit Write Bash(npm *) Bash(npx *) Bash(node *) Bash(ls *) Bash(mkdir *) Bash(rm *) Bash(mv *) Bash(cp *) Bash(git -C app *) Bash(cd *)"
+    },
+    "release-manager": {
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "maxTurns": 40,
+      "maxBudgetUsd": 1,
+      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(cat *)"
+    },
+    "detektyw": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "maxTurns": 60,
+      "maxBudgetUsd": 3,
+      "tools": "Read Glob Grep Write Bash(git -C app *) Bash(ls *) Bash(npm *) Bash(npx *) Bash(node *)"
+    }
+  },
+  "limits": {
+    "maxAttemptsPerStep": 6,
+    "maxRepeatsPerStep": 3,
+    "maxEpisodesPerRun": 40,
+    "maxCostUsdPerRun": 60,
+    "sessionTimeoutMin": 45,
+    "criterionTimeoutMin": 10
+  },
+  "regression": [
+    {
+      "name": "backend typecheck",
+      "if": "app/backend/package.json",
+      "cmd": "npm --prefix app/backend run typecheck"
+    },
+    {
+      "name": "backend tests",
+      "if": "app/backend/package.json",
+      "cmd": "npm --prefix app/backend test"
+    },
+    {
+      "name": "mobile typecheck",
+      "if": "app/mobile/package.json",
+      "cmd": "npm --prefix app/mobile run typecheck"
+    },
+    {
+      "name": "mobile tests",
+      "if": "app/mobile/package.json",
+      "cmd": "npm --prefix app/mobile test"
+    }
+  ],
+  "autoCommit": true
+}
