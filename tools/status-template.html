@@ -41,7 +41,7 @@
 <body>
 <header>
   <h1>Warranty Tracker — build status</h1>
-  <div class="sub">Mobile app (Expo, iOS-first) + backend, built step by step from the HLD by an agent harness &middot; <a href="https://github.com/mikk1max/warranty-tracker-harness">harness repo &rarr;</a></div>
+  <div class="sub">Mobile app (Expo, iOS-first) + Supabase back end, built step by step from the HLD by an agent harness &middot; <a href="https://github.com/mikk1max/warranty-tracker-harness">harness repo &rarr;</a></div>
 </header>
 
 <div class="status">
@@ -80,13 +80,13 @@
   <h2>Success criteria</h2>
   <div class="tw"><table>
     <tr><th>Criterion</th><th>Check</th></tr>
-    <tr><td>Backend implements flows 1–8, API contract, error catalog, validation rules</td><td>All frozen backend tests green (written from the specs before the code)</td></tr>
+    <tr><td>Supabase back end (SQL functions with RLS, Edge Functions, cron) implements flows 1–8, error catalog, validation rules</td><td>All frozen SQL and Edge Function tests green (written from the specs before the code)</td></tr>
     <tr><td>Mobile app implements all screens and navigation from the interface schema</td><td>All frozen mobile tests green; manual run in Expo Go after each mobile epic</td></tr>
-    <tr><td>Runs locally without external accounts</td><td><code>npm run dev</code> starts the backend; the app connects via <code>EXPO_PUBLIC_API_URL</code></td></tr>
+    <tr><td>Runs locally without external accounts</td><td>Tests run on PGlite without Docker; a local Supabase stack (<code>supabase start</code>) is used only for manual checks</td></tr>
     <tr><td>No mocks in production paths, no dead buttons, no fake TODOs</td><td>Detective code review after every step</td></tr>
   </table></div>
   <h2>Out of scope for the harness</h2>
-  <ul><li>Real integrations: Supabase (auth, database, storage), Google Vision OCR, Expo Push — added after the harness through the adapters</li><li>Store publishing and TestFlight, hosting, CI/CD, account deletion and data retention, pixel-perfect UI</li></ul>
+  <ul><li>Real accounts and integrations: Supabase project and GitHub sync, Google and Apple sign-in, Google Vision OCR, Expo Push</li><li>Store publishing and TestFlight, hosting, CI/CD, account deletion and data retention, pixel-perfect UI</li></ul>
 </section>
 
 <section class="pane" id="work">
@@ -108,11 +108,12 @@
 
 <section class="pane" id="plan">
   <h2>Approach</h2>
-  <p>Six epics from the parent module down: Products, Warranties, Notifications, Repairs, OCR, Export, plus a foundation epic (E0) and a final consistency step (EZ). Every epic is end-to-end: screens, API and database, with all errors from the error catalog handled.</p>
+  <p>Plan v2 (Supabase, 41 steps). Six epics from the parent module down: Products, Warranties, Notifications, Repairs, OCR, Export, plus a foundation epic (E0) and a final consistency step (EZ). Every epic is end-to-end: screens, API and database, with all errors from the error catalog handled.</p>
   <h2>Decisions</h2>
   <div class="tw"><table><tr><th>Decision</th><th>Why</th></tr>
-    <tr><td>Own Node.js backend with ports and local adapters</td><td>The HLD has logic that a database alone cannot do (transactions, row locks, the 09:00 UTC reminder job, OCR parsing, export). External services sit behind interfaces, so everything runs and is tested locally.</td></tr>
-    <tr><td>Supabase added after the harness</td><td>Auth, Postgres and Storage swap in via adapters (<code>AuthVerifier</code>, <code>DATABASE_URL</code>, <code>Storage</code>). Needs a Supabase project; until then PGlite or Docker Postgres is used.</td></tr>
+    <tr><td>Supabase only, no own server (changed 2026-12-21)</td><td>Owner decision: no separate back end to host. Postgres functions with row level security, Auth (Google later, free), Storage, Edge Functions and pg_cron cover the HLD. Deviations from the HLD are listed in <code>specs/10-supabase-adaptation.md</code>; the Miro board was updated.</td></tr>
+    <tr><td>Reminder retries stored in the database</td><td>An Edge Function cannot wait 21 minutes, so retries (1, 5, 15 min) are scheduled with <code>next_retry_at</code> and a cron job. Same behavior for the user.</td></tr>
+    <tr><td>Receipt images optimized in the app</td><td>The free Supabase plan has 1 GB of storage: images are resized to 1600 px JPEG (about 200-500 KB, limit 2 MB), about 2000-5000 receipts fit.</td></tr>
     <tr><td>iOS-first</td><td>Tested locally and later via TestFlight. Android must keep working but is not tested deeply yet.</td></tr>
     <tr><td>Tests frozen before code</td><td>Expected values come from the specs, not from the implementation; agents cannot weaken tests.</td></tr>
     <tr><td>Models</td><td>Opus 5.5 for planning, test-writing and review; Sonnet 5.5 (medium) for implementation; Haiku 5.5 for hygiene checks.</td></tr>
@@ -125,12 +126,14 @@
     <tr><td>A step is too big or a spec is ambiguous, so the loop stalls</td><td>Limits (6 attempts, 3 identical failures) end in a controlled stop (walled) for a human decision.</td></tr>
     <tr><td>Agent cost and account usage limits</td><td>Per-session and per-run caps; API limit errors stop the loop and state is saved.</td></tr>
     <tr><td>Mobile looks only as good as tests can check</td><td>Manual review in Expo Go after each mobile epic.</td></tr>
-    <tr><td>Row-lock correctness cannot be proven by in-memory tests</td><td>Detective greps and reviews <code>lockProduct</code> use; optional tests against real Postgres in Docker.</td></tr>
+    <tr><td>Row-lock correctness cannot be proven by in-memory tests</td><td>Detective greps and reviews <code>lock_product</code> use; optional tests against real Postgres.</td></tr>
+    <tr><td>PGlite differs from real Supabase (roles, extensions, cron)</td><td>First step E0-01 verifies RLS and roles on PGlite; a stub of the Supabase schema is used in tests; manual check on a local Supabase stack.</td></tr>
+    <tr><td>Rework cost: the Fastify back end (E0-E1, $18) is replaced</td><td>Mobile screens and their tests are kept; the old state is tagged <code>fastify-e1</code>.</td></tr>
   </table></div>
   <h2>Open questions</h2>
   <ul>
-    <li>Supabase project and GitHub sync: how migrations run on each commit (Supabase expects timestamped files in <code>supabase/migrations</code>; the harness uses <code>NNNN_name.sql</code>). To settle after the harness.</li>
-    <li>Name of the separate app repo (proposed: <code>warranty-tracker-app</code>).</li>
+    <li>Supabase project and GitHub sync: migrations are already timestamped (<code>supabase/migrations</code>); hooking up the project and automatic deploy happens after the harness.</li>
+    <li>Real OCR provider and its cost; Sign in with Apple requirement once Google sign-in exists (publishing only).</li>
     <li>Receipts are personal data: account deletion and retention must be solved before production.</li>
   </ul>
 </section>

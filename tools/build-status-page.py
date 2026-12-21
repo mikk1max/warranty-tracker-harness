@@ -31,11 +31,20 @@ now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'
 
 # chronicle -> episodes
 chron = rd('episodes/CHRONICLE.md')
-eps = []
-for blk in re.split(r'(?m)^## ', chron):
-    if not blk.strip(): continue
-    head, *rest = blk.split('\n')
-    eps.append((head.strip(), [r.strip() for r in rest if r.strip()]))
+def parse(chron):
+    out = []
+    for blk in re.split(r'(?m)^## ', chron):
+        if not blk.strip(): continue
+        head, *rest = blk.split('\n')
+        out.append((head.strip(), [r.strip() for r in rest if r.strip()]))
+    return out
+eps = parse(chron)
+runs = []  # archived runs: (name, episodes)
+adir = os.path.join(ROOT, 'archive')
+if os.path.isdir(adir):
+    for d in sorted(os.listdir(adir)):
+        c = rd(f'archive/{d}/episodes/CHRONICLE.md')
+        if c: runs.append((d, parse(c)))
 ms = json.loads(rd('tools/milestones.json', '[]'))
 
 def epic_rows():
@@ -59,6 +68,12 @@ def history():
     for e in eps[::-1]:
         body = ''.join(f'<li>{E(r.lstrip("- ").strip())}</li>' for r in e[1])
         out.append(f'<details><summary>{E(e[0])}</summary><ul>{body}</ul></details>')
+    for name, es in runs[::-1]:
+        out.append(f'<h3>Archived run {E(name)} (old Fastify architecture, replaced by Supabase)</h3>')
+        for e in es[::-1]:
+            body = ''.join(f'<li>{E(r.lstrip("- ").strip())}</li>' for r in e[1])
+            out.append(f'<details><summary>{E(e[0])}</summary><ul>{body}</ul></details>')
+    if not eps: out.insert(0, '<p class="meta">No episodes in the current run yet. Each harness episode (one attempt at one step) will appear here, newest first. The archived earlier run is below.</p>')
     if not out: out.append('<p class="meta">No implementation episodes yet. Each harness episode (one attempt at one step) will appear here, newest first, with the verdict, test results and detective notes.</p>')
     return '\n'.join(out)
 
@@ -66,13 +81,11 @@ def milestones():
     return '\n'.join(f'<tr><td class="nw">{E(m["date"])}</td><td>{E(m["phase"])}</td><td><b>{E(m["title"])}</b><div class="meta">{E(m["detail"])}</div></td></tr>' for m in ms[::-1])
 
 if wall: banner = 'BLOCKED at ' + wall['step']; lead = E(wall['reason'])
-elif state['episode']==0: banner = 'PLANNING DONE · IMPLEMENTATION NOT STARTED'; lead = 'Harness ready, plan reviewed. Waiting for the first run (epic E0).'
+elif state['episode']==0: banner = 'REPLANNED FOR SUPABASE · RUN 2 NOT STARTED'; lead = 'Replanned for Supabase (41 steps, 3 already done). Waiting for the first run of epic E0.'
 elif nxt: banner = f'IMPLEMENTATION · {nxt["id"].split("-")[0]}'; lead = f'Current step: {E(nxt["id"])} — {E(nxt["title"])}'
 else: banner = 'ALL STEPS DONE'; lead = 'Plan complete.'
 if state['episode']==0:
-    nexts = ['<li><span class="who">Owner</span> — review and approve <code>decisions.md</code> (it freezes at first run) <span class="meta">— unblocks the first run</span></li>',
-             '<li><span class="who">Owner</span> — commit and push the harness repo, run <code>./setup.sh</code> <span class="meta">— prepares the app repo and freezes protected files</span></li>',
-             '<li><span class="who">Owner</span> — <code>node harness.js run --epic E0</code>, watching the first epic <span class="meta">— backend foundation: errors, storage, dev server</span></li>']
+    nexts = ['<li><span class="who">Owner</span> — <code>node harness.js run --epic E0</code> <span class="meta">— new foundation: app/supabase, test database with RLS, fakes. First step checks RLS on PGlite</span></li>']
 elif wall:
     nexts = [f'<li><span class="who">Owner</span> — decide and run <code>node harness.js run --note "..."</code> <span class="meta">— {E(wall["reason"])}</span></li>']
 else:

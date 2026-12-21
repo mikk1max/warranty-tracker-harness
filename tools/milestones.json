@@ -70,5 +70,17 @@
     "phase": "Implementation",
     "title": "Epic E1 done (7/7 steps)",
     "detail": "Products CRUD API (create, list, details, edit, delete with receipt file) and the Expo SDK 58 app: sign-in, product list and details, add/edit form, delete confirmation. Pending: manual run in the iOS Simulator."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Planning",
+    "title": "Architecture change: Supabase only, no own server",
+    "detail": "Owner decision after comparing with other apps. Documentation rewritten (decisions.md, specs/10 lists the HLD deviations), Miro board updated, plan rebuilt as 41 steps (38 new, 3 kept from the mobile work). Harness paths and rules adapted."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Planning",
+    "title": "Reset for the new run",
+    "detail": "Old run (18 episodes, $18.41, Fastify back end) archived and tagged fastify-e1; mobile screens and their tests kept. Waiting for the first run of epic E0."
   }
 ]
