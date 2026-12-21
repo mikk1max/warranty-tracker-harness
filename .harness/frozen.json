@@ -32,5 +32,18 @@
   "app/supabase/tests/frozen/E0-02-storage.test.ts": "b7f86dd41915f52723547333aedb89ed9ac4d55535965dc7cc28746460bcf536",
   "app/supabase/tests/frozen/E0-03-foundation.test.ts": "bf5ae7b9896a8fb670c8f08eb86dc58a32c651b4e57014773f88f84ff4e06571",
   "app/supabase/tests/frozen/E0-04-deps.test.ts": "495e5b7ebadbb92499826a413136bbc50b605145a43af369d635cc25c0499b06",
-  "app/supabase/tests/frozen/E0-04-fakes.test.ts": "b99e197ecca564fd3954466308c4fc96031aa600b6c7e26081f3e668b4f7d43e"
+  "app/supabase/tests/frozen/E0-04-fakes.test.ts": "b99e197ecca564fd3954466308c4fc96031aa600b6c7e26081f3e668b4f7d43e",
+  "app/supabase/tests/frozen/E1-01-lock-product.test.ts": "2edd2ead1fa6379e589ad1ce3e480a63b1d6f9125d98a91a53802f1e6b7c33ca",
+  "app/supabase/tests/frozen/E1-01-products.test.ts": "04bb929da958d031a66dbd44fce8fcc33e03c25f11f8d3dafcf4424942018dc9",
+  "app/supabase/tests/frozen/E1-01-storage.test.ts": "d21679894180dc27d1f839def6688da88275a22d9dfb3724dcc399bfe1e736f7",
+  "app/supabase/tests/frozen/E1-02-errors.test.ts": "b40f02ae965b89f378828d0a15969883e6e79f338f623b3f7a8ca4f9dc48aac5",
+  "app/supabase/tests/frozen/E1-02-register-product.test.ts": "83981999e04024b5bb99465a483a1dc5a78e5a73c23aebe8dad275be34c34f13",
+  "app/supabase/tests/frozen/E1-03-read-products.test.ts": "d2ac2ff1ca26cc77b477d4fb3d9fb3058908a865c1716787e0ec787a6a5be88b",
+  "app/supabase/tests/frozen/E1-04-delete-product.test.ts": "af5bb4dfde028cb24c6166a790acf9fc5d02df9087b58f6f467d06b47910e84a",
+  "app/supabase/tests/frozen/E1-04-update-product.test.ts": "07af6b65a98477cb5d97c378fca8a47b5cf9ba46fc47c119bb06086ce14b436c",
+  "app/mobile/tests/frozen/E1-08-api-client.test.tsx": "074db0c6f10202fc0b426cca21193b2a91aba2f54c0e1be77692677be9f425d6",
+  "app/mobile/tests/frozen/E1-08-optimize-supabase.test.tsx": "6d2acf721842b1ed70d4295c663975e5f72b530dd463dcfb1d08becd8d47b7ac",
+  "app/mobile/tests/frozen/E1-09-auth-adapter.test.tsx": "30d7890e818f429e52cd17055e3ca5c8b8b0d01fb8ac058e389f307f8b46f814",
+  "app/mobile/tests/frozen/E1-09-layout.test.tsx": "8dcdf93ef6a6d7ffee7750da2388f04a80bcb374aa484783d6da1a31adc6360a",
+  "app/mobile/tests/frozen/E1-09-sign-in.test.tsx": "09e566cbe94f74fea931d814ac0e38382f81be2c04e1145d79ab9182ed593123"
 }

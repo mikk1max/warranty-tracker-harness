@@ -88,5 +88,11 @@
     "phase": "Implementation",
     "title": "Run 2: epic E0 done (4/4 steps)",
     "detail": "New foundation on Supabase: app/supabase with a test database on PGlite (Supabase auth, roles and RLS stubbed), storage/cron/net/vault stubs, foundation migration with error_logs and log_error, ports and fakes for Edge Functions. All four steps accepted on the first attempt, 107 tests green, about $4.45."
+  },
+  {
+    "date": "2026-12-21",
+    "phase": "Implementation",
+    "title": "Run 2: epic E1 done (6 new + 3 kept steps)",
+    "detail": "Products on Supabase: products table with RLS, receipts bucket and policies, row lock, RPC register/list/get/update/delete product; mobile client rebuilt on supabase-js with receipt optimization and password sign-in. One retry (E1-08) caught by the detective. 293 SQL/function tests and 141 mobile tests green. Total cost including the earlier Fastify run: about $31.8."
   }
 ]

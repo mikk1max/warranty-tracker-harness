@@ -91,10 +91,20 @@ elif wall:
 else:
     nexts = [f'<li><span class="who">Harness</span> — continue with {E(nxt["id"])} <span class="meta">— {E(nxt["title"])}</span></li>'] if nxt else []
 
-page_state = json.dumps({'as_of': now, 'done': done, 'total': len(steps), 'episodes': state['episode'], 'cost_usd': round(state['cost'],2), 'steps': {s['id']: status(s) for s in steps}}).replace('<', '\\u003c')
+# earlier (archived) runs count toward the totals
+old_cost = old_eps = 0
+if os.path.isdir(adir):
+    for d in sorted(os.listdir(adir)):
+        try: st = json.loads(rd(f'archive/{d}/scout-state.json'))
+        except Exception: continue
+        old_cost += st.get('cost', 0); old_eps += st.get('episode', 0)
+tot_cost = state['cost'] + old_cost; tot_eps = state['episode'] + old_eps
+cost_note = f' (this run ${state["cost"]:.2f} + earlier Fastify run ${old_cost:.2f})' if old_cost else ''
+ep_note = f' ({state["episode"]} this run + {old_eps} earlier)' if old_eps else ''
+page_state = json.dumps({'as_of': now, 'done': done, 'total': len(steps), 'episodes': tot_eps, 'cost_usd': round(tot_cost,2), 'steps': {s['id']: status(s) for s in steps}}).replace('<', '\\u003c')
 TPL = rd('tools/status-template.html')
 for k, v in {'{{NOW}}':now,'{{BANNER}}':E(banner),'{{LEAD}}':lead,'{{DONE}}':str(done),'{{TOTAL}}':str(len(steps)),
-             '{{EPISODES}}':str(state['episode']),'{{COST}}':f'{state["cost"]:.2f}','{{NEXT_COUNT}}':f'{len(nexts)} items' if nexts else 'none pending',
+             '{{EPISODES}}':str(tot_eps),'{{COST}}':f'{tot_cost:.2f}','{{COST_NOTE}}':cost_note,'{{EP_NOTE}}':ep_note,'{{NEXT_COUNT}}':f'{len(nexts)} items' if nexts else 'none pending',
              '{{NEXTS}}':'\n'.join(nexts),'{{EPICS}}':epic_rows(),'{{STEPS}}':step_rows(),'{{HISTORY}}':history(),'{{MILESTONES}}':milestones(),'{{STATE}}':page_state}.items():
     TPL = TPL.replace(k, v)
 open(sys.argv[1], 'w', encoding='utf8').write(TPL)
