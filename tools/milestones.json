@@ -148,5 +148,11 @@
     "phase": "Implementation",
     "title": "Run 2: epic E6 done (5/5 steps)",
     "detail": "Export: CSV with spreadsheet-formula protection, private exports bucket, get_export_data and the export-products Edge Function (24 h signed link), PDF export, purge-exports with an hourly job removing old exports and unreferenced receipts, and the mobile Export screen with product selection. One retry (E6-03) caught by the detective plus two walls fixed by hand. 918 SQL/function tests and 286 mobile tests green."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: step E6-06 added and done (security fix)",
+    "detail": "An automated security review of the export function found that a user could register a product with a receipt path under another user's folder and get a signed link to that file through export (the export function signs links with a key that bypasses row security). Added a plan step: the database now rejects receipt paths outside the user's own folder and the export function skips such paths. Accepted on the first attempt."
   }
 ]

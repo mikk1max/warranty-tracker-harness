@@ -88,5 +88,7 @@
   "app/supabase/tests/frozen/E6-03-pdf-export.test.ts": "e436c334946cf80c38742343a4d6e56ef2a1287b8e39e0a7286a7ec15ed56aa4",
   "app/supabase/tests/frozen/E6-04-purge-exports.test.ts": "37a0d307554b5210ecd6043dc58e475dc951b2a725a806babb27ca9d1fb9897e",
   "app/supabase/tests/frozen/E6-04-unreferenced-and-cron.test.ts": "67504e11a2c2a57417b1640105482ab445ead2a717c195d89f2718ba3f2908c1",
-  "app/tests/frozen/E6-05-export.test.tsx": "3bb41bc2de2f6ea283289b9a56b6b42ed58536f014cfa0add30a5f15a67b647f"
+  "app/tests/frozen/E6-05-export.test.tsx": "3bb41bc2de2f6ea283289b9a56b6b42ed58536f014cfa0add30a5f15a67b647f",
+  "app/supabase/tests/frozen/E6-06-export-receipt-link.test.ts": "2e0c21fe24891ba15cf4d5e31275a32c6bbcc0fb8dd3d8c8f397f74961f08528",
+  "app/supabase/tests/frozen/E6-06-receipt-path-db.test.ts": "a7f1dbaa71e13a090379877e9c0cb5beaab7915c3fccf64ee4de91ba74160bfd"
 }
