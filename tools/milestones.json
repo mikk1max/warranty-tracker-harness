@@ -100,5 +100,11 @@
     "phase": "Implementation",
     "title": "Manual test on a local Supabase stack, sign-out step added",
     "detail": "Owner ran the app in the iOS Simulator against a local Supabase (create account, sign in, add product with receipt, list, edit, delete all worked). Found a gap: no sign-out button (not in the HLD interface schema), so step E1-10 was added and accepted on the first attempt. Local ports were shifted to coexist with another Supabase project."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: epic E2 done (7/7 steps)",
+    "detail": "Warranties: date functions in SQL and TypeScript on the same test cases, warranty_records table with statutory warranty added for existing products, status computed at read time, edit recalculates dates, list filter/search/sort, and the mobile form fields, badges, days remaining, filter and sort. All seven steps accepted on the first attempt, 509 SQL/function tests and 196 mobile tests green, about $9.75. App repo layout changed: the mobile app now lives in the repo root next to supabase/."
   }
 ]

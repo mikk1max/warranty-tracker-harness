@@ -47,5 +47,15 @@
   "app/tests/frozen/E1-09-layout.test.tsx": "8dcdf93ef6a6d7ffee7750da2388f04a80bcb374aa484783d6da1a31adc6360a",
   "app/tests/frozen/E1-09-sign-in.test.tsx": "09e566cbe94f74fea931d814ac0e38382f81be2c04e1145d79ab9182ed593123",
   "app/tests/frozen/E1-10-sign-out-screen.test.tsx": "763edb349ae5b7f21a666ec4fb2d9d333c88a5a48c4ac92385fab77b3225e7f9",
-  "app/tests/frozen/E1-10-sign-out-session.test.tsx": "4865914efdd9bcb4212b0f2465e47620814bba3ac9c26a1d8db98a9f28d02e30"
+  "app/tests/frozen/E1-10-sign-out-session.test.tsx": "4865914efdd9bcb4212b0f2465e47620814bba3ac9c26a1d8db98a9f28d02e30",
+  "app/supabase/tests/frozen/E2-01-dates.test.ts": "61e31f7694869d2f856b24f7bf052bab83f3027e595817ec139d144c08dd0c3a",
+  "app/supabase/tests/frozen/E2-02-register-product-warranties.test.ts": "9331377a2fc7db46a4e679ec99ba7faacf5fecc32a1f5c15748c19baf5bfed97",
+  "app/supabase/tests/frozen/E2-02-warranty-records.test.ts": "3818b7bd9b8ea82b84016221f71686ecfc7fc1bec08a971f28204a6cf70fcd7b",
+  "app/supabase/tests/frozen/E2-03-get-product-warranties.test.ts": "ef215383789ebeb7e86239efcb43c450ef7f2e2cbd1806676c33c7d8c40a28d7",
+  "app/supabase/tests/frozen/E2-03-list-products-status.test.ts": "f20ec3254a7ea27fd3a0549277e700d3f45a5115c8aaebfc2bd6227db4508387",
+  "app/supabase/tests/frozen/E2-04-update-product-warranties.test.ts": "b3aab641d8ceea22b92945a7d8575fc299296b043d53b8f5c365d4527df6e13e",
+  "app/supabase/tests/frozen/E2-05-list-products-filter-sort.test.ts": "11eb82dea46728c95feae5e4975f83f200edb76109214bacc25d2190d21744ef",
+  "app/tests/frozen/E2-06-warranty-details.test.tsx": "744624a8ecd50acd670f650841bda18c83b769fa770f3dd678eae3a4f74b69ae",
+  "app/tests/frozen/E2-06-warranty-form.test.tsx": "e3eb1cc053a4675cde27f7ed77cedbf917aa60a2061b97bdc246a6c4f439eec8",
+  "app/tests/frozen/E2-07-product-list-status.test.tsx": "761726881bbaf15b0faf3c3b5b1ff2dc23e2ae1835b01d72c9140a972c28612e"
 }

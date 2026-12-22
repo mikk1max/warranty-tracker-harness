@@ -75,28 +75,28 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - tests: app/tests/frozen/E1-10-*.test.tsx
 ## E2 — Warranties
 
-- [ ] E2-01 — Daty gwarancji: funkcje SQL i _shared/dates.ts na tych samych przypadkach — `npm --prefix app/supabase test -- tests/frozen/E2-01`
+- [x] E2-01 — Daty gwarancji: funkcje SQL i _shared/dates.ts na tych samych przypadkach — `npm --prefix app/supabase test -- tests/frozen/E2-01`
   - 20260701000003_warranties.sql (otwarta do końca E2): public.add_months_clamped(date, int) i public.remaining_days(date, timestamptz) (dzień UTC z drugiego argumentu); functions/_shared/dates.ts: addMonthsClamped(isoDate, months), remainingDays(expiryIso, todayIso), todayUtc(now: Date).
   - Te same przypadki brzegowe w SQL i w TS: koniec miesiąca (2026-01-31 + 1 = 2026-02-28, 2024-01-31 + 1 = 2024-02-29), rok przestępny (2024-02-29 + 12 = 2025-02-28), miesiące ujemne, dziś = 0 dni, ujemne po wygaśnięciu, granica doby UTC.
   - tests: app/supabase/tests/frozen/E2-01-*.test.ts
-- [ ] E2-02 — warranty_records, rękojmia dla istniejących produktów, register_product z gwarancjami — `npm --prefix app/supabase test -- tests/frozen/E2-02`
+- [x] E2-02 — warranty_records, rękojmia dla istniejących produktów, register_product z gwarancjami — `npm --prefix app/supabase test -- tests/frozen/E2-02`
   - W 0003: warranty_records (warranty_id bigint identity, product_id FK ON DELETE CASCADE, type, period_months, expiry_date date, terms; ograniczenia ze specs/03), RLS przez właściciela produktu; INSERT rękojmi (24 mies.) dla produktów bez rekordu statutory; CREATE OR REPLACE register_product: w tej samej transakcji statutory zawsze, commercial gdy podano okres (1-120), commercial_terms bez okresu → VALIDATION_ERROR; odpowiedź `{ok, product_id, warranties:[{type, period_months, expiry_date}]}`.
   - Test migracji danych: createTestDb({until: '20260701000002'}), produkt przez register_product jako użytkownik, db.migrate(), rekord statutory z expiry = purchase_date + 24 mies.
   - tests: app/supabase/tests/frozen/E2-02-*.test.ts
-- [ ] E2-03 — get_product i list_products z gwarancjami: statusy przy odczycie — `npm --prefix app/supabase test -- tests/frozen/E2-03`
+- [x] E2-03 — get_product i list_products z gwarancjami: statusy przy odczycie — `npm --prefix app/supabase test -- tests/frozen/E2-03`
   - CREATE OR REPLACE w 0003: get_product dodaje warranties posortowane po type `[{type, period_months, expiry_date, remaining_days, state, terms}]` (state active/expired wg p_now, dziś = aktywna); list_products dodaje nearest_expiry_date (najwcześniejsza expiry_date nie przed dziś, a gdy wszystkie wygasły, najpóźniejsza), days_remaining i badge (active, expiring_soon = 0-30 dni, expired) wg specs/01.
   - Produkt bez rekordów gwarancji (test kasuje je SQL-em jako superuser) → WARRANTY_NOT_FOUND w szczegółach i na liście (wpis FLOW_3).
   - tests: app/supabase/tests/frozen/E2-03-*.test.ts
-- [ ] E2-04 — update_product Flow 7: przeliczanie dat, scalanie pól commercial — `npm --prefix app/supabase test -- tests/frozen/E2-04`
+- [x] E2-04 — update_product Flow 7: przeliczanie dat, scalanie pól commercial — `npm --prefix app/supabase test -- tests/frozen/E2-04`
   - CREATE OR REPLACE update_product w 0003: zmiana samej daty zakupu przelicza oba expiry z period_months; okres tworzy lub aktualizuje commercial, null usuwa commercial razem z terms; terms null lub "" usuwa terms; terms bez okresu po scaleniu → VALIDATION_ERROR; brak statutory → WARRANTY_NOT_FOUND z wycofaniem; lock_product. Odpowiedź `warranties: [{type, period_months, expiry_date, terms}]`.
   - tests: app/supabase/tests/frozen/E2-04-*.test.ts
-- [ ] E2-05 — list_products: filtr po stanie, wyszukiwanie i sortowanie — `npm --prefix app/supabase test -- tests/frozen/E2-05`
+- [x] E2-05 — list_products: filtr po stanie, wyszukiwanie i sortowanie — `npm --prefix app/supabase test -- tests/frozen/E2-05`
   - p_state (all, active, expiring_soon, expired wg badge), p_q (przycinane, maks. 100, podciąg brand lub model bez wielkości liter, `%` i `_` dosłownie), p_sort (nearest_expiry domyślnie, purchase_date malejąco, brand bez wielkości liter, potem model) z remisami po product_id; zły state, sort albo q > 100 → VALIDATION_ERROR (FLOW_3).
   - tests: app/supabase/tests/frozen/E2-05-*.test.ts
-- [ ] E2-06 — Mobile: pola gwarancji w formularzu i statusy w szczegółach — `npm --prefix app test -- tests/frozen/E2-06`
+- [x] E2-06 — Mobile: pola gwarancji w formularzu i statusy w szczegółach — `npm --prefix app test -- tests/frozen/E2-06`
   - Pola "Commercial warranty period (months)" i "Commercial warranty terms" (przy edycji wypełnione; pusty okres wysyła null i usuwa gwarancję); szczegóły: warranty-commercial i warranty-statutory ze statusem i datą, "No commercial warranty". Rozszerz fixtury addytywnie.
   - tests: app/tests/frozen/E2-06-*.test.tsx
-- [ ] E2-07 — Mobile: badge, days remaining, filtr, wyszukiwanie i sortowanie listy — `npm --prefix app test -- tests/frozen/E2-07`
+- [x] E2-07 — Mobile: badge, days remaining, filtr, wyszukiwanie i sortowanie listy — `npm --prefix app test -- tests/frozen/E2-07`
   - ProductListItem z polami list_products (nearest_expiry_date, days_remaining, badge; fixtury addytywnie); badge-`<id>`, days-remaining-`<id>`, filter-state-*, sort-*, pole "Search"; zmiana wywołuje listProducts z parametrami.
   - tests: app/tests/frozen/E2-07-*.test.tsx
 
