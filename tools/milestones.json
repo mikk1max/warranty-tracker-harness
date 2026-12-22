@@ -124,5 +124,11 @@
     "phase": "Implementation",
     "title": "Run 2: epic E4 done (3/3 steps)",
     "detail": "Repairs: repair_history table and add_repair (Flow 5) with row lock, list_repairs with last service date and a check against the purchase date, and on mobile the Repair History and Add Repair screens plus the last service date in product details. One retry (E4-01) caught by the detective. 720 SQL/function tests and 248 mobile tests green, about $4.45."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: epic E5 done (5/5 steps)",
+    "detail": "OCR: deterministic receipt text parser, ocr_drafts with create/discard functions, the ocr-receipt Edge Function (OCR provider behind a port, a development adapter returns fixed receipt text), register_product from a draft, and on mobile the OCR Scanner and Scan Receipt in the product form. One retry (E5-02) caught by the detective. 816 SQL/function tests and 271 mobile tests green, about $6.25. A real OCR provider and its key are added after the harness."
   }
 ]

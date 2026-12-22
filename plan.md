@@ -144,20 +144,20 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 
 ## E5 — OCR
 
-- [ ] E5-01 — Parser tekstu paragonu — `npm --prefix app/supabase test -- tests/frozen/E5-01`
+- [x] E5-01 — Parser tekstu paragonu — `npm --prefix app/supabase test -- tests/frozen/E5-01`
   - functions/_shared/parse.ts parseReceiptText(text, todayIso) wg specs/07 i decisions.md (formaty dat, tolerancja dziś + 1 dzień UTC, kwoty z kropką lub przecinkiem, linie sumy, wynik `{ fields, unreadable }`, tylko znalezione klucze).
   - tests: app/supabase/tests/frozen/E5-01-*.test.ts
-- [ ] E5-02 — ocr_drafts, create_ocr_draft i discard_ocr_draft — `npm --prefix app/supabase test -- tests/frozen/E5-02`
+- [x] E5-02 — ocr_drafts, create_ocr_draft i discard_ocr_draft — `npm --prefix app/supabase test -- tests/frozen/E5-02`
   - 20260701000006_ocr.sql (otwarta do końca E5): ocr_drafts (draft_id bigint identity, user_id uuid DEFAULT auth.uid(), product_id bigint UNIQUE FK CASCADE, raw_image_path, extracted_data jsonb, status pending/confirmed/discarded, created_at), RLS.
   - create_ocr_draft (ścieżka spoza `<auth.uid()>/` → IMAGE_INVALID, FLOW_2) → `{ok, draft_id}`; discard_ocr_draft: tylko własny draft pending, inaczej DRAFT_NOT_FOUND (FLOW_2); status discarded, obraz zostaje.
   - tests: app/supabase/tests/frozen/E5-02-*.test.ts
-- [ ] E5-03 — Edge Function ocr-receipt — `npm --prefix app/supabase test -- tests/frozen/E5-03`
+- [x] E5-03 — Edge Function ocr-receipt — `npm --prefix app/supabase test -- tests/frozen/E5-03`
   - functions/ocr-receipt/handler.ts wg decisions.md: brak userId → UNAUTHENTICATED; ścieżka spoza `<userId>/` → IMAGE_INVALID; pobranie obrazu (brak → IMAGE_INVALID, błąd storage → UPLOAD_FAILED); sygnatura bajtów inna niż JPEG/PNG albo > 2 MB → IMAGE_INVALID i skasowanie obrazu; wyjątek ocr.recognize → OCR_FAILED; unreadable → OCR_UNREADABLE (w obu obraz kasowany, draft nie powstaje); create_ocr_draft; odpowiedź `{ok, draft_id, raw_image_path, extracted_data}`. Błędy logowane przez log_error (FLOW_2). Odpowiedzi domenowe 200 z `{ok:false, code}`. index.ts z DevOcr.
   - tests: app/supabase/tests/frozen/E5-03-*.test.ts
-- [ ] E5-04 — register_product z draft_id — `npm --prefix app/supabase test -- tests/frozen/E5-04`
+- [x] E5-04 — register_product z draft_id — `npm --prefix app/supabase test -- tests/frozen/E5-04`
   - CREATE OR REPLACE register_product w 0006 (zachowuje E1-02 i E2-02): draft własny i pending, inaczej DRAFT_NOT_FOUND (FLOW_1); receipt_path = raw_image_path draftu; draft confirmed z product_id w tej samej transakcji; receipt_path razem z draft_id → VALIDATION_ERROR na receipt; błąd transakcji zostawia draft pending. delete_product kasuje draft (CASCADE) i zwraca receipt_path raz.
   - tests: app/supabase/tests/frozen/E5-04-*.test.ts
-- [ ] E5-05 — Mobile: OCR Scanner i Scan Receipt w formularzu — `npm --prefix app test -- tests/frozen/E5-05`
+- [x] E5-05 — Mobile: OCR Scanner i Scan Receipt w formularzu — `npm --prefix app test -- tests/frozen/E5-05`
   - Scan Receipt (tylko Add) → /ocr; OcrScannerScreen: zdjęcie lub galeria → createOcrDraft → podgląd danych; Confirm draft (setDraft, back, formularz wypełniony i wysyła draft_id), Fill manually i Cancel (discard istniejącego draftu); IMAGE_INVALID, OCR_FAILED, OCR_UNREADABLE inline z Fill manually; UPLOAD_FAILED → GeneralErrorScreen z extraAction "Fill manually". Trasa /ocr renderuje ekran zamiast NotImplementedScreen.
   - tests: app/tests/frozen/E5-05-*.test.tsx
 
