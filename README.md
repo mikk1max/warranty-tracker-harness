@@ -6,14 +6,14 @@ Wzorzec z warsztatu: scout (zwykły kod, bez modelu) + role-agenci `claude -p`.
 ## Architektura aplikacji (`app/`, osobne repo git)
 
 - `app/supabase/`: back-end bez własnego serwera. Migracje SQL (`migrations/2026070100000N_*.sql`: tabele, RLS, funkcje RPC, polityki Storage, joby pg_cron) i Edge Functions (`functions/ocr-receipt`, `send-reminders`, `export-products`, `purge-exports`; logika w `handler.ts`, `index.ts` to cienkie spięcie Deno). Szczegóły i odstępstwa od HLD: `specs/10-supabase-adaptation.md`, kontrakty: `decisions.md`.
-- `app/mobile/`: Expo SDK 58 (iOS-first) na `@supabase/supabase-js` za interfejsem `ApiClient`.
+- `app/` (korzeń repo aplikacji): aplikacja mobilna, Expo SDK 58 (iOS-first) na `@supabase/supabase-js` za interfejsem `ApiClient`.
 
 Testy agentów nie potrzebują kont, sieci ani Dockera:
 - SQL na PGlite (Postgres w WASM) z atrapą schematu Supabase (`auth`, role, `storage`, `cron`, `net`, `vault`) w `app/supabase/tests/support`; RLS działa naprawdę (`SET LOCAL ROLE authenticated`).
 - Edge Functions: `handler.ts` testowany vitestem w Node z wstrzykniętymi fake'ami (OCR, Push, Storage, zegar).
 - Mobile: jest-expo na atrapie klienta Supabase.
 
-Zamrożone testy: `app/supabase/tests/frozen/` i `app/mobile/tests/frozen/`.
+Zamrożone testy: `app/supabase/tests/frozen/` i `app/tests/frozen/`.
 
 ## Jak to działa
 
@@ -22,7 +22,7 @@ Jeden epizod = jeden krok planu:
 1. **test-author** (jeśli krok nie ma jeszcze testów) pisze testy akceptacyjne wprost ze specs. Harness je zamraża (hash + kopia w `.harness/frozen-copies/`).
 2. **implementer** pisze kod w `app/` tak, żeby testy przeszły.
 3. **release-manager** (tani, haiku) sprawdza higienę repo: śmieci, sekrety, ruszone testy.
-4. **scout** sam uruchamia kryterium kroku i pełną regresję (typecheck + wszystkie testy `app/supabase` i `app/mobile`). To fakty, nie opinie agentów.
+4. **scout** sam uruchamia kryterium kroku i pełną regresję (typecheck + wszystkie testy `app/supabase` i aplikacji Expo w korzeniu `app/`). To fakty, nie opinie agentów.
 5. **detektyw** dostaje fakty scouta, czyta diff względem specs i wydaje werdykt: `advance`, `retry` (z tropami) albo `walled`.
 6. Decyzja: `advance` przechodzi tylko, gdy kryterium i regresja są zielone, niezależnie od zdania detektywa. Potem harness odhacza krok w `plan.md` i robi commit w repo `app/`.
 
@@ -67,11 +67,10 @@ cd app
 supabase start                      # Postgres, Auth, Storage, Studio; wypisuje API URL i anon key
 supabase db reset                   # stosuje app/supabase/migrations od zera
 supabase functions serve            # Edge Functions lokalnie (adaptery dev: OCR_MODE=dev, PUSH_MODE=dev)
-cd mobile
-EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key> npx expo start --ios
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54421 EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key> npx expo start --ios
 ```
 
-Na fizycznym iPhonie zamiast `127.0.0.1` podaj adres IP Maca w sieci lokalnej. Lokalny `pg_cron` nie zawoła funkcji bez sekretów Vault (`project_url`, `cron_secret`); przypomnienia sprawdzisz ręcznie: `curl -X POST -H "x-cron-secret: <sekret>" http://127.0.0.1:54321/functions/v1/send-reminders`.
+Na fizycznym iPhonie zamiast `127.0.0.1` podaj adres IP Maca w sieci lokalnej. Lokalny `pg_cron` nie zawoła funkcji bez sekretów Vault (`project_url`, `cron_secret`); przypomnienia sprawdzisz ręcznie: `curl -X POST -H "x-cron-secret: <sekret>" http://127.0.0.1:54421/functions/v1/send-reminders`.
 
 ## Co robić, gdy jest `walled`
 
@@ -102,7 +101,7 @@ plan.md                                  plan (odhacza tylko harness)
 harness.js scout.js frozen.js            pętla, deterministyczny scout, ochrona plików
 scout-config.json                        konfiguracja
 test/ scout.test.js                      testy harnessu (fake-claude); `npm test`
-app/                                     kod aplikacji (osobne repo git): supabase/, mobile/
+app/                                     kod aplikacji (osobne repo git): supabase/ (back-end) i aplikacja Expo w korzeniu (src/, tests/, package.json)
 episodes/                                logi epizodów i CHRONICLE.md
 .harness/                                stan scouta, rejestr zamrożonych plików
 ```

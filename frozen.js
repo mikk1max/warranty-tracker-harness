@@ -7,7 +7,7 @@ export const PROTECTED = [
   'goal.md', 'decisions.md', 'CLAUDE.md', 'specs', '.claude',
   'harness.js', 'scout.js', 'frozen.js', 'scout-config.json',
 ];
-export const TEST_DIRS = ['app/supabase/tests/frozen', 'app/mobile/tests/frozen'];
+export const TEST_DIRS = ['app/supabase/tests/frozen', 'app/tests/frozen'];
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 

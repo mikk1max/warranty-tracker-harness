@@ -8,7 +8,7 @@ Jesteś jedną z ról harnessu (test-author, implementer, release-manager, detek
 
 - `goal.md`, `decisions.md`, `specs/`: zamrożone, tylko do czytania.
 - `plan.md`: edytuje wyłącznie harness (scout).
-- `app/`: kod aplikacji (osobne repo git): `app/supabase/` (migracje SQL, Edge Functions, testy PGlite/vitest) i `app/mobile/` (Expo). `app/supabase/tests/frozen/` i `app/mobile/tests/frozen/` to zamrożone kryteria: pisze je tylko test-author, tylko dodając nowe pliki.
+- `app/`: kod aplikacji (osobne repo git): `app/supabase/` (migracje SQL, Edge Functions, testy PGlite/vitest) i aplikacja Expo w korzeniu `app/` (`src/`, `tests/`). `app/supabase/tests/frozen/` i `app/tests/frozen/` to zamrożone kryteria: pisze je tylko test-author, tylko dodając nowe pliki.
 - `episodes/episode-N/`: sygnały i logi epizodu. Zapisujesz tylko własny plik sygnału.
 
 ## Zasady wspólne

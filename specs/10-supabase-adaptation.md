@@ -35,7 +35,7 @@ Decyzja właściciela: zamiast osobnego backendu Node/Fastify cały back-end to 
 ## Konsekwencje dla repo
 
 - `app/backend/` znika (Fastify, adaptery, trasy). Przeżywa logika czysta (daty, parser OCR, CSV, progi) i treść migracji 0001-0002 (przepisana na uuid + RLS).
-- Nowy układ: `app/supabase/` (migracje `YYYYMMDDHHMMSS_name.sql`, `functions/`, `tests/`) i `app/mobile/`.
+- Nowy układ: `app/supabase/` (migracje `YYYYMMDDHHMMSS_name.sql`, `functions/`, `tests/`) i aplikacja mobilna Expo w korzeniu `app/`.
 - Migracje stosowane później przez integrację GitHub Supabase ("Deploy to production") lub `supabase db push`; zastosowanych migracji się nie edytuje.
 
 ## Status Miro

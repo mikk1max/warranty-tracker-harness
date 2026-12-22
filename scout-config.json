@@ -50,13 +50,13 @@
     },
     {
       "name": "mobile typecheck",
-      "if": "app/mobile/package.json",
-      "cmd": "npm --prefix app/mobile run typecheck"
+      "if": "app/package.json",
+      "cmd": "npm --prefix app run typecheck"
     },
     {
       "name": "mobile tests",
-      "if": "app/mobile/package.json",
-      "cmd": "npm --prefix app/mobile test"
+      "if": "app/package.json",
+      "cmd": "npm --prefix app test"
     }
   ],
   "autoCommit": true

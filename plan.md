@@ -2,7 +2,7 @@
 
 Format kroku: `- [ ] <id> — <tytuł> — \`<polecenie kryterium>\``, potem wcięte linie opisu. Linia `tests:` wskazuje pliki zamrożonych testów (pisze je test-author). Epik = prefiks id. Zaznacza `[x]` tylko harness.
 
-Kryterium kroku to zamrożone testy tego kroku. Regresja (typecheck + wszystkie testy `app/supabase` i `app/mobile`) jest sprawdzana osobno przez harness po każdym kroku. Kontrakty RPC, Edge Functions, helperów testowych, tras, selektorów i rozstrzygnięcia luk są w `decisions.md`; odstępstwa od HLD w `specs/10-supabase-adaptation.md`.
+Kryterium kroku to zamrożone testy tego kroku. Regresja (typecheck + wszystkie testy `app/supabase` i `app`) jest sprawdzana osobno przez harness po każdym kroku. Kontrakty RPC, Edge Functions, helperów testowych, tras, selektorów i rozstrzygnięcia luk są w `decisions.md`; odstępstwa od HLD w `specs/10-supabase-adaptation.md`.
 
 Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany na PGlite z atrapą schematu Supabase (`app/supabase/tests/support`), logika Edge Functions (`handler.ts`) testowana vitestem w Node, mobile jest-expo na atrapie `SupabaseLike`. Pliki migracji (`app/supabase/migrations/2026070100000N_*.sql`) są otwarte do końca swojego epiku; późniejsze epiki zmieniają funkcje przez `CREATE OR REPLACE` we własnym pliku, zachowując wcześniejsze zachowanie. Stary backend Fastify (E0-E1 przed przejściem na Supabase) jest w historii git `app/`; kroki mobilne E1-05..E1-07 zostają zrobione.
 
@@ -47,32 +47,32 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - update_product(p_product_id, p): semantyka PATCH z decisions.md (brak pola = bez zmian; null czyści pola opcjonalne; null w brand, model, purchase_date oraz pole spoza listy edytowalnych, w tym receipt, receipt_path, draft_id → VALIDATION_ERROR na tym polu; `{}` → bez zmian), walidacje jak przy rejestracji, lock_product, PRODUCT_NOT_FOUND dla cudzych, TRANSACTION_FAILED (FLOW_7). Odpowiedź `{ok, product, warranties}` (`warranties` puste do E2-04).
   - delete_product: kaskada, `{ok, receipt_path}`; cudzy lub nieistniejący → PRODUCT_NOT_FOUND (FLOW_8); nieoczekiwany błąd → TRANSACTION_FAILED. Plik paragonu kasuje klient (E1-08).
   - tests: app/supabase/tests/frozen/E1-04-*.test.ts
-- [x] E1-05 — Scaffold mobile: Expo SDK 58, API client, providers, DevAuth, SignIn, GeneralErrorScreen — `npm --prefix app/mobile test -- tests/frozen/E1-05`
+- [x] E1-05 — Scaffold mobile: Expo SDK 58, API client, providers, DevAuth, SignIn, GeneralErrorScreen — `npm --prefix app test -- tests/frozen/E1-05`
   - Zrobione na starym API HTTP. Klient i logowanie przechodzą na Supabase w E1-08 i E1-09; testy E1-05-api-client i E1-05-dev-auth oraz blok SignInScreen z E1-05-screens zostały usunięte przez człowieka. Scaffold, GeneralErrorScreen, providery i trasy zostają.
-  - tests: app/mobile/tests/frozen/E1-05-*.test.tsx
-- [x] E1-06 — Mobile: lista produktów i szczegóły — `npm --prefix app/mobile test -- tests/frozen/E1-06`
+  - tests: app/tests/frozen/E1-05-*.test.tsx
+- [x] E1-06 — Mobile: lista produktów i szczegóły — `npm --prefix app test -- tests/frozen/E1-06`
   - Zrobione. Ekrany korzystają z ApiClient, więc działają bez zmian na kliencie Supabase (receipt_url to podpisany URL tworzony przez klienta).
-  - tests: app/mobile/tests/frozen/E1-06-*.test.tsx
-- [x] E1-07 — Mobile: formularz Add/Edit i usuwanie — `npm --prefix app/mobile test -- tests/frozen/E1-07`
+  - tests: app/tests/frozen/E1-06-*.test.tsx
+- [x] E1-07 — Mobile: formularz Add/Edit i usuwanie — `npm --prefix app test -- tests/frozen/E1-07`
   - Zrobione. Picker z quality 0.8; optymalizację obrazu robi ApiClient (E1-08), nie formularz.
-  - tests: app/mobile/tests/frozen/E1-07-*.test.tsx
-- [x] E1-08 — Mobile: createApiClient na supabase-js, optimizeReceipt i upload paragonów — `npm --prefix app/mobile test -- tests/frozen/E1-08`
+  - tests: app/tests/frozen/E1-07-*.test.tsx
+- [x] E1-08 — Mobile: createApiClient na supabase-js, optimizeReceipt i upload paragonów — `npm --prefix app test -- tests/frozen/E1-08`
   - `npx expo install @supabase/supabase-js expo-image-manipulator expo-file-system` (oraz react-native-url-polyfill, jeśli supabase-js go wymaga). src/api/supabaseLike.ts (SupabaseLike), src/supabase.ts (createSupabase(env) z czytelnym błędem przy braku zmiennych), src/receipts/optimize.ts (optimizeReceipt wg decisions.md), src/receipts/readBytes.ts (readFileBytes(uri): Promise<ArrayBuffer>; testy mockują ten moduł), globalny mock expo-image-manipulator w jest.setup.ts.
   - createApiClient({ supabase, onUnauthenticated? }) implementuje cały ApiClient z decisions.md: RPC (produkty, naprawy, urządzenia, discard draftu) i functions.invoke (ocr-receipt, export-products) wg kontraktu; `{ok:false, code, fields}` → ApiError; wyjątek sieci → NETWORK_ERROR; UNAUTHENTICATED (także brak sesji i 401 z funkcji) → onUnauthenticated i ApiError UNAUTHENTICATED. Brakujące w E1 pola szczegółów (warranties, last_service_date) mapowane na [] i null.
   - createProduct: optimizeReceipt, potem walidacja klienta (nie JPEG/PNG albo > 2 MB → VALIDATION_ERROR na receipt bez uploadu), upload do receipts/`<userId>`/`<uuid>`.jpg, register_product z receipt_path; błąd uploadu → UPLOAD_FAILED i log_error FLOW_1; błąd rejestracji → usunięcie wgranego pliku i rzucenie błędu RPC; z draft_id bez uploadu i bez kasowania pliku. getProduct: receipt_url = createSignedUrl(receipt_path, 900). deleteProduct: delete_product, potem remove pliku; błąd remove → log_error RECEIPT_DELETE_FAILED (FLOW_8) i nadal sukces. createOcrDraft: optimizeReceipt, walidacja (IMAGE_INVALID), upload (błąd → UPLOAD_FAILED), invoke ocr-receipt `{path}`, raw_image_url podpisany na 900 s.
   - src/app/_layout.tsx tworzy klienta przez createSupabase; logowanie przechodzi na Supabase w E1-09. Ekrany i ich testy bez zmian. Testy wyłącznie na atrapie SupabaseLike (bez sieci).
-  - tests: app/mobile/tests/frozen/E1-08-*.test.tsx
-- [x] E1-09 — Mobile: SupabaseAuthAdapter, logowanie hasłem, sesja w _layout — `npm --prefix app/mobile test -- tests/frozen/E1-09`
+  - tests: app/tests/frozen/E1-08-*.test.tsx
+- [x] E1-09 — Mobile: SupabaseAuthAdapter, logowanie hasłem, sesja w _layout — `npm --prefix app test -- tests/frozen/E1-09`
   - AuthAdapter z decisions.md (signIn(email, password), signUp(email, password), getSession, signOut); SupabaseAuthAdapter na supabase.auth (signInWithPassword, signUp, getSession, signOut), sesja supabase-js trwała przez adapter storage na expo-secure-store; renderWithProviders dostosowany do nowego AuthAdapter.
   - SignInScreen: pola "Email" i "Password" (secureTextEntry), przyciski "Sign in" i "Create account", błąd logowania inline (bez GeneralErrorScreen), blokada podwójnego submitu, po sukcesie router.replace('/'). Trasa /sign-in renderuje ekran.
   - src/app/_layout.tsx: createSupabase, SupabaseAuthAdapter, createApiClient({ supabase, onUnauthenticated: signOut i router.replace('/sign-in') }), brak sesji → /sign-in. Usuń DevAuthAdapter i wszystkie ślady starego klienta HTTP (EXPO_PUBLIC_API_URL).
   - Testy: adapter na atrapie supabase.auth (sesja przeżywa nową instancję adaptera, signOut ją usuwa), ekran i trasa /sign-in.
-  - tests: app/mobile/tests/frozen/E1-09-*.test.tsx
+  - tests: app/tests/frozen/E1-09-*.test.tsx
 
-- [x] E1-10 — Mobile: przycisk wylogowania — `npm --prefix app/mobile test -- tests/frozen/E1-10`
+- [x] E1-10 — Mobile: przycisk wylogowania — `npm --prefix app test -- tests/frozen/E1-10`
   - Luka znaleziona w ręcznym teście E1 (specs/08 nie ma wylogowania): ProductListScreen dostaje przycisk "Sign out" (accessibilityLabel "Sign out"), który woła `signOut()` z AuthProvider i `router.replace('/sign-in')`. Po wylogowaniu sesja jest usunięta (getSession zwraca null), a ponowne wejście na `/` przekierowuje do `/sign-in`.
   - Test: ekran z atrapą auth (wywołanie signOut i przekierowanie), przycisk widoczny także przy pustej liście i w stanie błędu listy, nie pojawia się na ekranie logowania. Istniejące testy E1-06 przechodzą bez zmian.
-  - tests: app/mobile/tests/frozen/E1-10-*.test.tsx
+  - tests: app/tests/frozen/E1-10-*.test.tsx
 ## E2 — Warranties
 
 - [ ] E2-01 — Daty gwarancji: funkcje SQL i _shared/dates.ts na tych samych przypadkach — `npm --prefix app/supabase test -- tests/frozen/E2-01`
@@ -93,12 +93,12 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 - [ ] E2-05 — list_products: filtr po stanie, wyszukiwanie i sortowanie — `npm --prefix app/supabase test -- tests/frozen/E2-05`
   - p_state (all, active, expiring_soon, expired wg badge), p_q (przycinane, maks. 100, podciąg brand lub model bez wielkości liter, `%` i `_` dosłownie), p_sort (nearest_expiry domyślnie, purchase_date malejąco, brand bez wielkości liter, potem model) z remisami po product_id; zły state, sort albo q > 100 → VALIDATION_ERROR (FLOW_3).
   - tests: app/supabase/tests/frozen/E2-05-*.test.ts
-- [ ] E2-06 — Mobile: pola gwarancji w formularzu i statusy w szczegółach — `npm --prefix app/mobile test -- tests/frozen/E2-06`
+- [ ] E2-06 — Mobile: pola gwarancji w formularzu i statusy w szczegółach — `npm --prefix app test -- tests/frozen/E2-06`
   - Pola "Commercial warranty period (months)" i "Commercial warranty terms" (przy edycji wypełnione; pusty okres wysyła null i usuwa gwarancję); szczegóły: warranty-commercial i warranty-statutory ze statusem i datą, "No commercial warranty". Rozszerz fixtury addytywnie.
-  - tests: app/mobile/tests/frozen/E2-06-*.test.tsx
-- [ ] E2-07 — Mobile: badge, days remaining, filtr, wyszukiwanie i sortowanie listy — `npm --prefix app/mobile test -- tests/frozen/E2-07`
+  - tests: app/tests/frozen/E2-06-*.test.tsx
+- [ ] E2-07 — Mobile: badge, days remaining, filtr, wyszukiwanie i sortowanie listy — `npm --prefix app test -- tests/frozen/E2-07`
   - ProductListItem z polami list_products (nearest_expiry_date, days_remaining, badge; fixtury addytywnie); badge-`<id>`, days-remaining-`<id>`, filter-state-*, sort-*, pole "Search"; zmiana wywołuje listProducts z parametrami.
-  - tests: app/mobile/tests/frozen/E2-07-*.test.tsx
+  - tests: app/tests/frozen/E2-07-*.test.tsx
 
 ## E3 — Notifications
 
@@ -124,9 +124,9 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - W 0004 wg decisions.md: warunkowe włączenie pg_cron i pg_net, public.invoke_edge_function(p_name), public.has_due_reminder_retries(p_now), cron.schedule 'send-reminders-daily' ('0 9 * * *') i 'send-reminders-retry' ('* * * * *', woła invoke tylko gdy są należne ponowienia). Obie funkcje tylko dla service role.
   - Testy: cron.job zawiera oba joby (podzbiór po jobname, bez asercji na liczbę jobów); wykonanie komendy joba retry bez należnych ponowień nie dodaje wiersza do net.http_requests, a z należnym dodaje (url `<project_url>`/functions/v1/send-reminders, nagłówek x-cron-secret); authenticated nie może wywołać invoke_edge_function.
   - tests: app/supabase/tests/frozen/E3-05-*.test.ts
-- [ ] E3-06 — Mobile: rejestracja urządzenia i tap na push — `npm --prefix app/mobile test -- tests/frozen/E3-06`
+- [ ] E3-06 — Mobile: rejestracja urządzenia i tap na push — `npm --prefix app test -- tests/frozen/E3-06`
   - registerForPush (zgoda → registerDevice z Platform.OS; odmowa → nic; brak projectId lub błąd tokenu → 'unavailable'), useNotificationNavigation (tap i zimny start → /products/`<id>`), montowane tylko w src/app/_layout.tsx po zalogowaniu.
-  - tests: app/mobile/tests/frozen/E3-06-*.test.tsx
+  - tests: app/tests/frozen/E3-06-*.test.tsx
 
 ## E4 — Repairs
 
@@ -138,9 +138,9 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - list_repairs: `{ok, items:[{repair_id, repair_date, description, cost (number albo null), service_center, created_at}]}` sortowane repair_date malejąco, potem repair_id malejąco; PRODUCT_NOT_FOUND dla cudzych.
   - CREATE OR REPLACE get_product w 0005: last_service_date = MAX(repair_date) albo null. CREATE OR REPLACE update_product w 0005 (zachowuje E2-04 i E3-05): purchase_date późniejsza niż najwcześniejsza repair_date → VALIDATION_ERROR na purchase_date, sprawdzane po lock_product; równa jest dozwolona.
   - tests: app/supabase/tests/frozen/E4-02-*.test.ts
-- [ ] E4-03 — Mobile: Repair History, Add Repair i ostatni serwis — `npm --prefix app/mobile test -- tests/frozen/E4-03`
+- [ ] E4-03 — Mobile: Repair History, Add Repair i ostatni serwis — `npm --prefix app test -- tests/frozen/E4-03`
   - W szczegółach "Go to Repair History" i last-service-date; RepairHistoryScreen (lista najnowsza pierwsza: data, koszt, opis, serwis; Add Repair); AddRepairFormScreen (pola z decisions.md, walidacja inline, Submit → router.back()). Trasy /products/[id]/repairs i /repairs/new renderują ekrany zamiast NotImplementedScreen.
-  - tests: app/mobile/tests/frozen/E4-03-*.test.tsx
+  - tests: app/tests/frozen/E4-03-*.test.tsx
 
 ## E5 — OCR
 
@@ -157,9 +157,9 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 - [ ] E5-04 — register_product z draft_id — `npm --prefix app/supabase test -- tests/frozen/E5-04`
   - CREATE OR REPLACE register_product w 0006 (zachowuje E1-02 i E2-02): draft własny i pending, inaczej DRAFT_NOT_FOUND (FLOW_1); receipt_path = raw_image_path draftu; draft confirmed z product_id w tej samej transakcji; receipt_path razem z draft_id → VALIDATION_ERROR na receipt; błąd transakcji zostawia draft pending. delete_product kasuje draft (CASCADE) i zwraca receipt_path raz.
   - tests: app/supabase/tests/frozen/E5-04-*.test.ts
-- [ ] E5-05 — Mobile: OCR Scanner i Scan Receipt w formularzu — `npm --prefix app/mobile test -- tests/frozen/E5-05`
+- [ ] E5-05 — Mobile: OCR Scanner i Scan Receipt w formularzu — `npm --prefix app test -- tests/frozen/E5-05`
   - Scan Receipt (tylko Add) → /ocr; OcrScannerScreen: zdjęcie lub galeria → createOcrDraft → podgląd danych; Confirm draft (setDraft, back, formularz wypełniony i wysyła draft_id), Fill manually i Cancel (discard istniejącego draftu); IMAGE_INVALID, OCR_FAILED, OCR_UNREADABLE inline z Fill manually; UPLOAD_FAILED → GeneralErrorScreen z extraAction "Fill manually". Trasa /ocr renderuje ekran zamiast NotImplementedScreen.
-  - tests: app/mobile/tests/frozen/E5-05-*.test.tsx
+  - tests: app/tests/frozen/E5-05-*.test.tsx
 
 ## E6 — Export
 
@@ -177,17 +177,17 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - functions/purge-exports/handler.ts: brak lub zły x-cron-secret → 401; obiekty bucketu exports starsze niż 24 h (createdAt wobec clock) są kasowane; obiekty receipts starsze niż 24 h, które unreferenced_receipt_paths zwraca jako nieużywane, są kasowane (pliki produktów i draftów zostają); błąd storage → wpis STORAGE_ERROR (FLOW_6) i dalsza praca; odpowiedź `{ok:true, ...}` z liczbami. FileStore.list zwraca wszystkie obiekty pod prefiksem (rekurencję robi adapter).
   - W 0007: unreferenced_receipt_paths (tylko service role), cron.schedule 'purge-exports-hourly' ('0 * * * *') przez invoke_edge_function. Test: job w cron.job (podzbiór po jobname).
   - tests: app/supabase/tests/frozen/E6-04-*.test.ts
-- [ ] E6-05 — Mobile: Export, wybór produktów — `npm --prefix app/mobile test -- tests/frozen/E6-05`
+- [ ] E6-05 — Mobile: Export, wybór produktów — `npm --prefix app test -- tests/frozen/E6-05`
   - Lista: checkboxy select-`<id>`, Export (zaznaczone albo wszystkie przefiltrowane) → /export?ids=...; szczegóły: Export jednego produktu. ExportScreen: podsumowanie z getProduct, wybór PDF/CSV, Download → createExport i Linking.openURL; EXPORT_EMPTY inline "Nothing to export" bez GeneralErrorScreen. Trasa /export renderuje ekran zamiast NotImplementedScreen.
-  - tests: app/mobile/tests/frozen/E6-05-*.test.tsx
+  - tests: app/tests/frozen/E6-05-*.test.tsx
 
 ## EZ — Finał
 
-- [ ] EZ-01 — Spójność migracji, brak placeholderów, dokumentacja i ręczne kroki — `npm --prefix app/supabase test -- tests/frozen/EZ-01 && npm --prefix app/mobile test -- tests/frozen/EZ-01`
+- [ ] EZ-01 — Spójność migracji, brak placeholderów, dokumentacja i ręczne kroki — `npm --prefix app/supabase test -- tests/frozen/EZ-01 && npm --prefix app test -- tests/frozen/EZ-01`
   - Test statyczny migracji: pliki dokładnie z listy decisions.md, w tej kolejności, nazwy YYYYMMDDHHMMSS_name.sql; brak BEGIN/COMMIT; brak tworzenia obiektów w schematach auth, storage (poza wierszami buckets i politykami objects), cron, net, vault; każda tabela public ma ENABLE ROW LEVEL SECURITY; SECURITY DEFINER tylko dla funkcji dozwolonych w decisions.md i zawsze z SET search_path = ''. Pełne migracje na świeżej bazie bez błędów; każde RPC z kontraktu wywołane jako anon zwraca UNAUTHENTICATED albo błąd uprawnień i niczego nie zapisuje.
-  - Skan app/supabase (migrations, functions, tests/support) i app/mobile/src: brak TODO, FIXME i XXX; brak NotImplementedScreen (usuń komponent), DevAuthAdapter i EXPO_PUBLIC_API_URL.
-  - app/README.md (architektura, testy, lokalny stos: supabase start, supabase functions serve, npx expo start --ios z EXPO_PUBLIC_SUPABASE_URL i EXPO_PUBLIC_SUPABASE_ANON_KEY), app/supabase/functions/.env.example (OCR_MODE, PUSH_MODE, CRON_SECRET), app/mobile/.env.example, app/MANUAL-STEPS.md z ręcznymi krokami po harnessie: konto i projekt Supabase, supabase link, integracja GitHub („Deploy to production”) albo supabase db push, sekrety Vault project_url i cron_secret oraz sekrety funkcji, Auth (potwierdzanie e-mail, Google, Apple), prawdziwy OCR (Google Vision) i Expo Push (konto EAS, projectId), sprawdzenie PDF w środowisku Edge i sesji w SecureStore na urządzeniu. Test sprawdza istnienie plików i obecność tych pozycji.
-  - tests: app/supabase/tests/frozen/EZ-01-*.test.ts, app/mobile/tests/frozen/EZ-01-*.test.tsx
-- [ ] EZ-02 — Scenariusz E2E i pełna regresja — `npm --prefix app/supabase run typecheck && npm --prefix app/supabase test && npm --prefix app/mobile run typecheck && npm --prefix app/mobile test`
+  - Skan app/supabase (migrations, functions, tests/support) i app/src: brak TODO, FIXME i XXX; brak NotImplementedScreen (usuń komponent), DevAuthAdapter i EXPO_PUBLIC_API_URL.
+  - app/README.md (architektura, testy, lokalny stos: supabase start, supabase functions serve, npx expo start --ios z EXPO_PUBLIC_SUPABASE_URL i EXPO_PUBLIC_SUPABASE_ANON_KEY), app/supabase/functions/.env.example (OCR_MODE, PUSH_MODE, CRON_SECRET), app/.env.example, app/MANUAL-STEPS.md z ręcznymi krokami po harnessie: konto i projekt Supabase, supabase link, integracja GitHub („Deploy to production”) albo supabase db push, sekrety Vault project_url i cron_secret oraz sekrety funkcji, Auth (potwierdzanie e-mail, Google, Apple), prawdziwy OCR (Google Vision) i Expo Push (konto EAS, projectId), sprawdzenie PDF w środowisku Edge i sesji w SecureStore na urządzeniu. Test sprawdza istnienie plików i obecność tych pozycji.
+  - tests: app/supabase/tests/frozen/EZ-01-*.test.ts, app/tests/frozen/EZ-01-*.test.tsx
+- [ ] EZ-02 — Scenariusz E2E i pełna regresja — `npm --prefix app/supabase run typecheck && npm --prefix app/supabase test && npm --prefix app run typecheck && npm --prefix app test`
   - Test E2E na PGlite i handlerach: użytkownik A rejestruje produkt z gwarancją handlową (paragon w FakeFileStore), lista i szczegóły, naprawa, send-reminders na progu 30 dni (FakeClock, FakePush), edycja daty zakupu kasuje logi, eksport CSV, usunięcie produktu; użytkownik B przez cały czas nie widzi danych A.
   - tests: app/supabase/tests/frozen/EZ-02-*.test.ts

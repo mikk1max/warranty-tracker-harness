@@ -13,15 +13,15 @@ Back-end to wyłącznie Supabase (Postgres z RLS i funkcjami SQL, Auth, Storage,
 ```
 app/
   supabase/   config.toml, migrations/YYYYMMDDHHMMSS_name.sql, functions/<name>/{index.ts,handler.ts}, functions/_shared/, tests/ (vitest), tsconfig.json, package.json
-  mobile/     Expo SDK 58, TypeScript strict, expo-router, @tanstack/react-query, react-hook-form + zod, @supabase/supabase-js, jest-expo + @testing-library/react-native
+  (korzeń)    aplikacja mobilna: src/, tests/, package.json, app.json; Expo SDK 58, TypeScript strict, expo-router, @tanstack/react-query, react-hook-form + zod, @supabase/supabase-js, jest-expo + @testing-library/react-native
 ```
 
-Menedżer pakietów: npm, `package-lock.json` w repo; osobne package.json w `supabase/` (vitest, typescript, @electric-sql/pglite, pdfkit, zod) i `mobile/`. Testy zamrożone: `app/supabase/tests/frozen/` i `app/mobile/tests/frozen/` (pisze je wyłącznie test-author). Skrypty npm w obu częściach: `test`, `typecheck` (`tsc --noEmit`).
+Menedżer pakietów: npm, `package-lock.json` w repo; osobne package.json w `supabase/` (vitest, typescript, @electric-sql/pglite, pdfkit, zod) i w korzeniu aplikacji mobilnej (`app/package.json`; `tsconfig` i jest wykluczają `supabase/`, a `metro.config.js` blokuje ten folder). Testy zamrożone: `app/supabase/tests/frozen/` i `app/tests/frozen/` (pisze je wyłącznie test-author). Skrypty npm w obu częściach: `test`, `typecheck` (`tsc --noEmit`).
 
 ## Platforma i wersje mobile: iOS-first, Expo SDK 58
 
-- Priorytet: iOS (iPhone). Ręczne QA na iOS Simulator (Xcode) przez `npx expo start --ios`; CLI sam instaluje w symulatorze Expo Go zgodne z SDK. Fizyczny iPhone opcjonalnie (Expo Go, `EXPO_PUBLIC_SUPABASE_URL=http://<LAN-IP>:54321` z lokalnego `supabase start`). Android: kod musi się kompilować i przechodzić testy; bez ręcznego QA.
-- Expo SDK 58 (`expo ~58.1.4`, stabilne od 2026-09-29; SDK 59 to w chwili decyzji canary). Scaffold: `npx create-expo-app app/mobile --template expo-template-blank-typescript@sdk-58 --no-install`, potem `npm install` (szablon `@latest` może już wskazywać inne SDK). Paczki natywne i `expo-*` wyłącznie przez `npx expo install <pkg>` (wersje zgodne z SDK). Zakaz podbijania SDK w trakcie harnessu.
+- Priorytet: iOS (iPhone). Ręczne QA na iOS Simulator (Xcode) przez `npx expo start --ios`; CLI sam instaluje w symulatorze Expo Go zgodne z SDK. Fizyczny iPhone opcjonalnie (Expo Go, `EXPO_PUBLIC_SUPABASE_URL=http://<LAN-IP>:54421` z lokalnego `supabase start`). Android: kod musi się kompilować i przechodzić testy; bez ręcznego QA.
+- Expo SDK 58 (`expo ~58.1.4`, stabilne od 2026-09-29; SDK 59 to w chwili decyzji canary). Scaffold: `npx create-expo-app app --template expo-template-blank-typescript@sdk-58 --no-install`, potem `npm install` (szablon `@latest` może już wskazywać inne SDK). Paczki natywne i `expo-*` wyłącznie przez `npx expo install <pkg>` (wersje zgodne z SDK). Zakaz podbijania SDK w trakcie harnessu.
 - React Native i React w wersjach wyznaczonych przez SDK 58 (RN 0.89, React 19). New Architecture (domyślna).
 - Testy: `jest-expo` 58 z presetem `jest-expo/ios` (Platform.OS = 'ios' w testach). Globalny `jest.setup.ts` (pisze implementer, nie jest zamrożony) mockuje moduły natywne: `expo-secure-store`, `expo-notifications`, `expo-image-picker`, `expo-constants`, `react-native-safe-area-context`. Test może nadpisać mock lokalnie.
 - `app.json`: `name` "Warranty Tracker", `slug` "warranty-tracker", `scheme` "warrantytracker", `ios.bundleIdentifier` i `android.package` = `com.mikk1max.warrantytracker` (placeholder), `ios.supportsTablet: false`. Pluginy: `expo-router`, `expo-secure-store`, `expo-notifications`, `expo-image-picker` z tekstami uprawnień `cameraPermission` ("Warranty Tracker uses the camera to photograph receipts.") i `photosPermission` ("Warranty Tracker uses your photos to attach receipts.").

@@ -15,8 +15,8 @@ Step id, title, description, the criterion command (frozen tests), notes from th
 2. Read the frozen tests for the step (`app/*/tests/frozen/<id>-*`). They are the definition of done. Read the existing code you will extend.
 3. If `leads` from the previous attempt are in the prompt, address each of them first.
 4. Implement the smallest complete solution for THIS step only. Do not build functionality of later steps. Respect the ports and helper names from `decisions.md`.
-5. Run the criterion command, then the regression commands (`npm --prefix app/supabase run typecheck`, full `npm --prefix app/supabase test`, `npm --prefix app/mobile run typecheck`, full `npm --prefix app/mobile test`; each part once it exists). Iterate until all are green.
-6. Install dependencies with npm when needed (`npm --prefix app/supabase install <pkg>`; in mobile native and `expo-*` packages only via `npx expo install <pkg>` run in `app/mobile`).
+5. Run the criterion command, then the regression commands (`npm --prefix app/supabase run typecheck`, full `npm --prefix app/supabase test`, `npm --prefix app run typecheck`, full `npm --prefix app test`; each part once it exists). Iterate until all are green.
+6. Install dependencies with npm when needed (`npm --prefix app/supabase install <pkg>`; in mobile native and `expo-*` packages only via `npx expo install <pkg>` run in `app`).
 7. Keep the repo clean: `.gitignore` covers `node_modules`, `.env`, `dist`, `coverage`, `.expo`, `supabase/.temp`, `supabase/.branches`. No secrets, no leftover debug files.
 
 ## Supabase rules

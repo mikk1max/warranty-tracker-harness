@@ -139,7 +139,7 @@ test('Frozen.pruneMissing forgets deleted files; verify alone restores them', ()
   const w = (p, c) => { fs.mkdirSync(`${dir}/${p.split('/').slice(0, -1).join('/')}`, { recursive: true }); fs.writeFileSync(`${dir}/${p}`, c); };
   w('goal.md', 'goal');
   w('app/supabase/tests/frozen/T-1.test.ts', 'one');
-  w('app/mobile/tests/frozen/M-1.test.tsx', 'm');
+  w('app/tests/frozen/M-1.test.tsx', 'm');
   const f = new Frozen(dir);
   f.refreezeProtected();
   f.registerNewTests();
@@ -154,7 +154,7 @@ test('Frozen.pruneMissing forgets deleted files; verify alone restores them', ()
   assert.ok(!fs.existsSync(`${dir}/.harness/frozen-copies/app/supabase/tests/frozen/T-1.test.ts`));
   const reloaded = new Frozen(dir);
   assert.ok(!('app/supabase/tests/frozen/T-1.test.ts' in reloaded.reg));
-  assert.ok('app/mobile/tests/frozen/M-1.test.tsx' in reloaded.reg);
+  assert.ok('app/tests/frozen/M-1.test.tsx' in reloaded.reg);
   assert.deepEqual(reloaded.verify(), []);
   assert.ok(!fs.existsSync(`${dir}/app/supabase/tests/frozen/T-1.test.ts`));
 });
