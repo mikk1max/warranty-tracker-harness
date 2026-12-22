@@ -4,3 +4,5 @@ app/
 .DS_Store
 node_modules
 archive/
+episodes/
+.harness/scout-state.json
