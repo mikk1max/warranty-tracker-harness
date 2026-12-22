@@ -81,5 +81,12 @@
   "app/supabase/tests/frozen/E5-03-ocr-receipt.test.ts": "d92d4ec141a3bea11b235b4a5c57b71ef21c72b6893161feb2ef9039e6a03b13",
   "app/supabase/tests/frozen/E5-04-register-product-draft.test.ts": "55a9127ecaf7949402368b993ab1c360d4171b8a34325024f2f3f5bb0e053845",
   "app/tests/frozen/E5-05-form-draft.test.tsx": "8e5107c80e2e92ff98781fb5edd929203ed1c901803cfa8ede18609838494fd5",
-  "app/tests/frozen/E5-05-ocr-scanner.test.tsx": "0fa99200c3d257bf12bc556ada5fab6ebd7fc394875c2029391746fec4741b12"
+  "app/tests/frozen/E5-05-ocr-scanner.test.tsx": "0fa99200c3d257bf12bc556ada5fab6ebd7fc394875c2029391746fec4741b12",
+  "app/supabase/tests/frozen/E6-01-csv.test.ts": "2fa3fabd51669da77dd0f3f601af62a6fdc94f2fa054e58e3c7a04fa9a4563f1",
+  "app/supabase/tests/frozen/E6-02-export-products.test.ts": "2425a6d0aec43c0dc5130294b869d9d7c747c9a10dfadb8a1dda36018e46e797",
+  "app/supabase/tests/frozen/E6-02-get-export-data.test.ts": "173b8785bcd40ebd2e8990aa15f9aa2714a591c1be058f39ff2abd5ea6f4941d",
+  "app/supabase/tests/frozen/E6-03-pdf-export.test.ts": "e436c334946cf80c38742343a4d6e56ef2a1287b8e39e0a7286a7ec15ed56aa4",
+  "app/supabase/tests/frozen/E6-04-purge-exports.test.ts": "37a0d307554b5210ecd6043dc58e475dc951b2a725a806babb27ca9d1fb9897e",
+  "app/supabase/tests/frozen/E6-04-unreferenced-and-cron.test.ts": "67504e11a2c2a57417b1640105482ab445ead2a717c195d89f2718ba3f2908c1",
+  "app/tests/frozen/E6-05-export.test.tsx": "3bb41bc2de2f6ea283289b9a56b6b42ed58536f014cfa0add30a5f15a67b647f"
 }

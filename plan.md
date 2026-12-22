@@ -163,21 +163,21 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 
 ## E6 — Export
 
-- [ ] E6-01 — CSV: toCsv z ochroną przed formułami — `npm --prefix app/supabase test -- tests/frozen/E6-01`
+- [x] E6-01 — CSV: toCsv z ochroną przed formułami — `npm --prefix app/supabase test -- tests/frozen/E6-01`
   - functions/_shared/csv.ts wg decisions.md (cudzysłowy RFC 4180, apostrof przed = + - @ w polach tekstowych przed cudzysłowami, \n, UTF-8 bez BOM, null jako pusta komórka).
   - tests: app/supabase/tests/frozen/E6-01-*.test.ts
-- [ ] E6-02 — Bucket exports, get_export_data i export-products dla CSV — `npm --prefix app/supabase test -- tests/frozen/E6-02`
+- [x] E6-02 — Bucket exports, get_export_data i export-products dla CSV — `npm --prefix app/supabase test -- tests/frozen/E6-02`
   - 20260701000007_exports.sql (otwarta do końca E6): bucket exports (prywatny, zapis tylko service role); get_export_data wg decisions.md (deduplikacja, element niebędący dodatnią liczbą całkowitą albo > 500 id → VALIDATION_ERROR, [] → EXPORT_EMPTY logowane FLOW_6, cudzy lub nieistniejący → PRODUCT_NOT_FOUND).
   - functions/export-products/handler.ts: brak userId → UNAUTHENTICATED; format inny niż csv/pdf → VALIDATION_ERROR; dane z get_export_data (p_now = clock); CSV z kolumnami ze specs/07 przez toCsv (repairs_total_cost z dwoma miejscami, wiersze w kolejności product_ids); linki do paragonów signedUrl('receipts', path, 86400); upload do bucketu exports pod `<userId>/<unixSeconds>-<uuid>.csv`; download_url = signedUrl('exports', path, 86400), expires_at = teraz + 24 h; błąd storage → STORAGE_ERROR (FLOW_6). format=pdf w tym kroku może zwracać EXPORT_GENERATION_FAILED; testy E6-02 go nie używają.
   - tests: app/supabase/tests/frozen/E6-02-*.test.ts
-- [ ] E6-03 — Eksport PDF — `npm --prefix app/supabase test -- tests/frozen/E6-03`
+- [x] E6-03 — Eksport PDF — `npm --prefix app/supabase test -- tests/frozen/E6-03`
   - pdfkit z fontem TTF obsługującym polskie znaki (dejavu-fonts-ttf), układ sekcji wg decisions.md; font jako bajty przekazane opcjonalnym polem Deps `pdfFont?: Uint8Array` (rozszerzenie addytywne: index.ts wczytuje go w Deno, createFunctionDeps z node_modules); extractPdfText w tests/support (pdfjs-dist); błąd generowania → EXPORT_GENERATION_FAILED (FLOW_6).
   - tests: app/supabase/tests/frozen/E6-03-*.test.ts
-- [ ] E6-04 — Edge Function purge-exports i job co godzinę — `npm --prefix app/supabase test -- tests/frozen/E6-04`
+- [x] E6-04 — Edge Function purge-exports i job co godzinę — `npm --prefix app/supabase test -- tests/frozen/E6-04`
   - functions/purge-exports/handler.ts: brak lub zły x-cron-secret → 401; obiekty bucketu exports starsze niż 24 h (createdAt wobec clock) są kasowane; obiekty receipts starsze niż 24 h, które unreferenced_receipt_paths zwraca jako nieużywane, są kasowane (pliki produktów i draftów zostają); błąd storage → wpis STORAGE_ERROR (FLOW_6) i dalsza praca; odpowiedź `{ok:true, ...}` z liczbami. FileStore.list zwraca wszystkie obiekty pod prefiksem (rekurencję robi adapter).
   - W 0007: unreferenced_receipt_paths (tylko service role), cron.schedule 'purge-exports-hourly' ('0 * * * *') przez invoke_edge_function. Test: job w cron.job (podzbiór po jobname).
   - tests: app/supabase/tests/frozen/E6-04-*.test.ts
-- [ ] E6-05 — Mobile: Export, wybór produktów — `npm --prefix app test -- tests/frozen/E6-05`
+- [x] E6-05 — Mobile: Export, wybór produktów — `npm --prefix app test -- tests/frozen/E6-05`
   - Lista: checkboxy select-`<id>`, Export (zaznaczone albo wszystkie przefiltrowane) → /export?ids=...; szczegóły: Export jednego produktu. ExportScreen: podsumowanie z getProduct, wybór PDF/CSV, Download → createExport i Linking.openURL; EXPORT_EMPTY inline "Nothing to export" bez GeneralErrorScreen. Trasa /export renderuje ekran zamiast NotImplementedScreen.
   - tests: app/tests/frozen/E6-05-*.test.tsx
 

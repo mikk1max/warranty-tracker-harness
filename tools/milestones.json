@@ -130,5 +130,23 @@
     "phase": "Implementation",
     "title": "Run 2: epic E5 done (5/5 steps)",
     "detail": "OCR: deterministic receipt text parser, ocr_drafts with create/discard functions, the ocr-receipt Edge Function (OCR provider behind a port, a development adapter returns fixed receipt text), register_product from a draft, and on mobile the OCR Scanner and Scan Receipt in the product form. One retry (E5-02) caught by the detective. 816 SQL/function tests and 271 mobile tests green, about $6.25. A real OCR provider and its key are added after the harness."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Wall in E6-02 resolved: production bug caught",
+    "detail": "Tests were green, but the detective noticed the implementer had added a second get_export_data overload only to satisfy one test. With identical argument names, PostgREST could not choose between them and every export from the app would have failed. The cause was a test passing a bare string as JSON. Fixed the test, removed the overload, and the step passed."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Wall in E6-04 resolved",
+    "detail": "Same frozen-test helper pattern as E3-04: a default parameter replaced an explicit undefined with a valid secret, so no implementation could return 401. Test fixed by hand; the code needed no change and the step passed."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: epic E6 done (5/5 steps)",
+    "detail": "Export: CSV with spreadsheet-formula protection, private exports bucket, get_export_data and the export-products Edge Function (24 h signed link), PDF export, purge-exports with an hourly job removing old exports and unreferenced receipts, and the mobile Export screen with product selection. One retry (E6-03) caught by the detective plus two walls fixed by hand. 918 SQL/function tests and 286 mobile tests green."
   }
 ]
