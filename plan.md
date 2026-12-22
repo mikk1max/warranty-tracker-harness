@@ -102,29 +102,29 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 
 ## E3 — Notifications
 
-- [ ] E3-01 — devices i notification_logs, register_device i unregister_device — `npm --prefix app/supabase test -- tests/frozen/E3-01`
+- [x] E3-01 — devices i notification_logs, register_device i unregister_device — `npm --prefix app/supabase test -- tests/frozen/E3-01`
   - 20260701000004_notifications.sql (otwarta do końca E3): devices (device_id bigint identity, user_id uuid DEFAULT auth.uid(), push_token unikalny maks. 500, platform ios/android, created_at), notification_logs wg specs/03 (notification_id bigint identity, warranty_id FK CASCADE, threshold_days, status, sent_at, retry_count, next_retry_at, last_error, UNIQUE(warranty_id, threshold_days)); RLS: użytkownik widzi własne urządzenia i logi własnych produktów, klienci nie zapisują logów.
   - register_device (SECURITY DEFINER wg decisions.md): walidacja push_token (niepusty, maks. 500) i platform (ios, android) → VALIDATION_ERROR (FLOW_4); upsert po push_token z przeniesieniem na bieżącego użytkownika i nową platformą; `{ok, device_id}`. unregister_device kasuje tylko własne urządzenie i zawsze zwraca `{ok:true}`. Brak sesji → UNAUTHENTICATED.
   - tests: app/supabase/tests/frozen/E3-01-*.test.ts
-- [ ] E3-02 — pickThreshold i claim_due_reminders — `npm --prefix app/supabase test -- tests/frozen/E3-02`
+- [x] E3-02 — pickThreshold i claim_due_reminders — `npm --prefix app/supabase test -- tests/frozen/E3-02`
   - functions/_shared/thresholds.ts pickThreshold wg decisions.md (najmniejszy osiągnięty próg z 30, 7, 1 dla 0-30 dni; poza zakresem null).
   - claim_due_reminders(p_now) (SECURITY DEFINER, tylko service role): dla gwarancji z 0-30 dniami, których próg nie ma logu: lock_product, ponowne sprawdzenie expiry_date i INSERT logu pending ON CONFLICT DO NOTHING (każdy próg raz; nadrabianie pominiętego dnia); zwraca nowe logi i logi pending należne (next_retry_at null z poprzednich biegów albo <= p_now) niewygasłych gwarancji, każdy log raz, z log_id, product_id, brand, model, warranty_type, days_remaining (w chwili p_now) i tokens urządzeń właściciela.
   - Testy: dane przez RPC jako użytkownik, wywołanie przez asService; authenticated i anon nie mogą wywołać.
   - tests: app/supabase/tests/frozen/E3-02-*.test.ts
-- [ ] E3-03 — record_push_result i delete_invalid_token — `npm --prefix app/supabase test -- tests/frozen/E3-03`
+- [x] E3-03 — record_push_result i delete_invalid_token — `npm --prefix app/supabase test -- tests/frozen/E3-03`
   - record_push_result(p_log_id, p_ok, p_error, p_now) (tylko service role): ok → sent i sent_at; porażka przy retry_count 0, 1, 2 → retry_count + 1 i next_retry_at = p_now + 1, 5, 15 min (status pending); porażka przy retry_count 3 → failed, last_error, wpis PUSH_FAILED (FLOW_4); p_error = 'NO_DEVICE' → od razu failed, last_error NO_DEVICE, bez ponowień i bez PUSH_FAILED; nieistniejący log (skasowany przez edycję lub usunięcie) → bez zmian i bez błędu.
   - delete_invalid_token(p_push_token): kasuje urządzenie (tylko service role).
   - tests: app/supabase/tests/frozen/E3-03-*.test.ts
-- [ ] E3-04 — Edge Function send-reminders — `npm --prefix app/supabase test -- tests/frozen/E3-04`
+- [x] E3-04 — Edge Function send-reminders — `npm --prefix app/supabase test -- tests/frozen/E3-04`
   - functions/send-reminders/handler.ts: brak lub zły x-cron-secret → 401; claim_due_reminders z p_now = clock.now(); dla każdego logu: brak tokenów → record NO_DEVICE; wiadomość title "Warranty expiring", body dosłownie wg decisions.md, data {product_id}; push.send do wszystkich tokenów; invalid_token → delete_invalid_token; co najmniej jeden ok → sukces; wszystkie invalid → NO_DEVICE; inaczej porażka z treścią błędu. Odpowiedź 200 `{ok:true, ...}` (liczniki nie są kontraktem testów). index.ts z adapterami dev.
   - Testy na PGlite przez createFunctionDeps (service role): dane przez RPC jako użytkownik, FakeClock na dniach progów, FakePush; ponowienia przez kolejne wywołania po clock.advanceMinutes(1, 5, 15); po trzecim nieudanym ponowieniu failed i PUSH_FAILED; usunięcie produktu między wywołaniami → nic nie jest wysyłane.
   - tests: app/supabase/tests/frozen/E3-04-*.test.ts
-- [ ] E3-05 — Flow 7 kasuje logi przy zmianie expiry_date; joby pg_cron przypomnień — `npm --prefix app/supabase test -- tests/frozen/E3-05`
+- [x] E3-05 — Flow 7 kasuje logi przy zmianie expiry_date; joby pg_cron przypomnień — `npm --prefix app/supabase test -- tests/frozen/E3-05`
   - CREATE OR REPLACE update_product w 0004 (zachowuje E2-04): w tej samej transakcji kasuje logi gwarancji, której expiry_date się zmieniła; gdy expiry_date bez zmian (np. clamp końca miesiąca), logi zostają; usunięcie commercial kasuje jej logi (CASCADE).
   - W 0004 wg decisions.md: warunkowe włączenie pg_cron i pg_net, public.invoke_edge_function(p_name), public.has_due_reminder_retries(p_now), cron.schedule 'send-reminders-daily' ('0 9 * * *') i 'send-reminders-retry' ('* * * * *', woła invoke tylko gdy są należne ponowienia). Obie funkcje tylko dla service role.
   - Testy: cron.job zawiera oba joby (podzbiór po jobname, bez asercji na liczbę jobów); wykonanie komendy joba retry bez należnych ponowień nie dodaje wiersza do net.http_requests, a z należnym dodaje (url `<project_url>`/functions/v1/send-reminders, nagłówek x-cron-secret); authenticated nie może wywołać invoke_edge_function.
   - tests: app/supabase/tests/frozen/E3-05-*.test.ts
-- [ ] E3-06 — Mobile: rejestracja urządzenia i tap na push — `npm --prefix app test -- tests/frozen/E3-06`
+- [x] E3-06 — Mobile: rejestracja urządzenia i tap na push — `npm --prefix app test -- tests/frozen/E3-06`
   - registerForPush (zgoda → registerDevice z Platform.OS; odmowa → nic; brak projectId lub błąd tokenu → 'unavailable'), useNotificationNavigation (tap i zimny start → /products/`<id>`), montowane tylko w src/app/_layout.tsx po zalogowaniu.
   - tests: app/tests/frozen/E3-06-*.test.tsx
 

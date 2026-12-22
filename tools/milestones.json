@@ -106,5 +106,17 @@
     "phase": "Implementation",
     "title": "Run 2: epic E2 done (7/7 steps)",
     "detail": "Warranties: date functions in SQL and TypeScript on the same test cases, warranty_records table with statutory warranty added for existing products, status computed at read time, edit recalculates dates, list filter/search/sort, and the mobile form fields, badges, days remaining, filter and sort. All seven steps accepted on the first attempt, 509 SQL/function tests and 196 mobile tests green, about $9.75. App repo layout changed: the mobile app now lives in the repo root next to supabase/."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Wall in E3-04 resolved",
+    "detail": "The Edge Function was correct, but a frozen test had a helper whose default parameter silently sent a valid secret where the test meant to send none. Fixed by hand in the test, the loop resumed with a note and the step passed without changing the code."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: epic E3 done (6/6 steps)",
+    "detail": "Reminders: devices and notification logs, threshold picking and claim_due_reminders, push result recording with retries scheduled in the database (next_retry_at), the send-reminders Edge Function protected by a cron secret, log reset when an expiry date changes, pg_cron jobs, and on mobile push registration and opening a product from a notification. Two retries (E3-05, E3-06) caught by the detective. 639 SQL/function tests and 212 mobile tests green, about $8.40."
   }
 ]

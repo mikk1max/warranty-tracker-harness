@@ -57,5 +57,16 @@
   "app/supabase/tests/frozen/E2-05-list-products-filter-sort.test.ts": "11eb82dea46728c95feae5e4975f83f200edb76109214bacc25d2190d21744ef",
   "app/tests/frozen/E2-06-warranty-details.test.tsx": "744624a8ecd50acd670f650841bda18c83b769fa770f3dd678eae3a4f74b69ae",
   "app/tests/frozen/E2-06-warranty-form.test.tsx": "e3eb1cc053a4675cde27f7ed77cedbf917aa60a2061b97bdc246a6c4f439eec8",
-  "app/tests/frozen/E2-07-product-list-status.test.tsx": "761726881bbaf15b0faf3c3b5b1ff2dc23e2ae1835b01d72c9140a972c28612e"
+  "app/tests/frozen/E2-07-product-list-status.test.tsx": "761726881bbaf15b0faf3c3b5b1ff2dc23e2ae1835b01d72c9140a972c28612e",
+  "app/supabase/tests/frozen/E3-01-register-device.test.ts": "648533250722f02037bed1ff8107c8c4459ca98584ec71e3b2c758110df35eff",
+  "app/supabase/tests/frozen/E3-01-tables-rls.test.ts": "0c5ca43ae24457720584268bffb0f0bcf5faf27bce2cc90e32c8986e5471ce31",
+  "app/supabase/tests/frozen/E3-02-claim-due-reminders.test.ts": "807b77bce76e358fb1a2f1ee91ca99a17d5db8de06e595454773631a1605cdd2",
+  "app/supabase/tests/frozen/E3-02-pick-threshold.test.ts": "ca1a9daa65baf2ef71cb76d6c50ce01aeb023272d99078ac37c685604e12a680",
+  "app/supabase/tests/frozen/E3-03-record-push-result.test.ts": "0e268b66b043738bcd73002afd6c8e9cce6c92cd32243c8fc6a52aa7862dec46",
+  "app/supabase/tests/frozen/E3-04-send-reminders.test.ts": "19bbaca2ddbcf71ad94e1faf740d76028ded15bbcf598f1feaa38c2f3fd047d8",
+  "app/supabase/tests/frozen/E3-05-cron-jobs.test.ts": "6fb93584a5b42bde99437b321ec8fd7490598b280226cd83b4f423c45c8e8d7a",
+  "app/supabase/tests/frozen/E3-05-update-product-logs.test.ts": "1796e375e6ddd931f3aa2c7aa7d43e108fe5ed3f4744e55a69353e1e1884ddda",
+  "app/tests/frozen/E3-06-layout-push.test.tsx": "86c43cc6c7efb60a89adcb3d579eaebcf64786f3c37a3caa1ec8b3dc94640efd",
+  "app/tests/frozen/E3-06-notification-navigation.test.tsx": "7d30b3f3eeaea359ad5bacef40a48a4e3d848c1ac2f7df96e26145cdf2b3a4f5",
+  "app/tests/frozen/E3-06-register-for-push.test.tsx": "a7aff4993cbca5e78a8e976cc1618cabe1ecd400850a980f7aba992f1690a513"
 }
