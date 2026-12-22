@@ -69,6 +69,10 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
   - Testy: adapter na atrapie supabase.auth (sesja przeżywa nową instancję adaptera, signOut ją usuwa), ekran i trasa /sign-in.
   - tests: app/mobile/tests/frozen/E1-09-*.test.tsx
 
+- [ ] E1-10 — Mobile: przycisk wylogowania — `npm --prefix app/mobile test -- tests/frozen/E1-10`
+  - Luka znaleziona w ręcznym teście E1 (specs/08 nie ma wylogowania): ProductListScreen dostaje przycisk "Sign out" (accessibilityLabel "Sign out"), który woła `signOut()` z AuthProvider i `router.replace('/sign-in')`. Po wylogowaniu sesja jest usunięta (getSession zwraca null), a ponowne wejście na `/` przekierowuje do `/sign-in`.
+  - Test: ekran z atrapą auth (wywołanie signOut i przekierowanie), przycisk widoczny także przy pustej liście i w stanie błędu listy, nie pojawia się na ekranie logowania. Istniejące testy E1-06 przechodzą bez zmian.
+  - tests: app/mobile/tests/frozen/E1-10-*.test.tsx
 ## E2 — Warranties
 
 - [ ] E2-01 — Daty gwarancji: funkcje SQL i _shared/dates.ts na tych samych przypadkach — `npm --prefix app/supabase test -- tests/frozen/E2-01`
