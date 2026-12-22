@@ -180,6 +180,12 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 - [x] E6-05 — Mobile: Export, wybór produktów — `npm --prefix app test -- tests/frozen/E6-05`
   - Lista: checkboxy select-`<id>`, Export (zaznaczone albo wszystkie przefiltrowane) → /export?ids=...; szczegóły: Export jednego produktu. ExportScreen: podsumowanie z getProduct, wybór PDF/CSV, Download → createExport i Linking.openURL; EXPORT_EMPTY inline "Nothing to export" bez GeneralErrorScreen. Trasa /export renderuje ekran zamiast NotImplementedScreen.
   - tests: app/tests/frozen/E6-05-*.test.tsx
+- [ ] E6-06 — Walidacja prefiksu ścieżki paragonu — `npm --prefix app/supabase test -- tests/frozen/E6-06`
+  - Luka z przeglądu bezpieczeństwa: register_product przyjmuje dowolny receipt_path, a export-products podpisuje link kluczem service role (omija RLS), więc użytkownik mógłby dostać link do cudzego pliku. Wszystko w 0007 (nowy plik migracji nie jest dozwolony: lista w decisions.md jest zamrożona i sprawdzana w EZ-01).
+  - Baza: ALTER TABLE ... ADD CONSTRAINT w 0007 na products.receipt_path i ocr_drafts.raw_image_path: ścieżka zaczyna się od `<user_id>/`, nie zawiera segmentów pustych, `.` ani `..`. Naruszenie przez register_product/update_product ma zwrócić `{ok:false, code:'VALIDATION_ERROR', fields:[{field:'receipt', ...}]}` (sprawdzenie w funkcjach, nie surowy błąd constraintu; CREATE OR REPLACE w 0007 tylko dla zmienionych funkcji, zachowując wcześniejsze zachowanie).
+  - Handler export-products: receipt_path niezaczynający się od `${userId}/` lub z segmentami `.`/`..` daje receipt_link null, bez wywołania signedUrl.
+  - Jeśli starsze zamrożone testy używają ścieżek bez prefiksu użytkownika, nie zmieniaj ich: zgłoś w sygnale (człowiek poprawi fixture).
+  - tests: app/supabase/tests/frozen/E6-06-*.test.ts
 
 ## EZ — Finał
 
