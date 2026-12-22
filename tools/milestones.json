@@ -94,5 +94,11 @@
     "phase": "Implementation",
     "title": "Run 2: epic E1 done (6 new + 3 kept steps)",
     "detail": "Products on Supabase: products table with RLS, receipts bucket and policies, row lock, RPC register/list/get/update/delete product; mobile client rebuilt on supabase-js with receipt optimization and password sign-in. One retry (E1-08) caught by the detective. 293 SQL/function tests and 141 mobile tests green. Total cost including the earlier Fastify run: about $31.8."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Manual test on a local Supabase stack, sign-out step added",
+    "detail": "Owner ran the app in the iOS Simulator against a local Supabase (create account, sign in, add product with receipt, list, edit, delete all worked). Found a gap: no sign-out button (not in the HLD interface schema), so step E1-10 was added and accepted on the first attempt. Local ports were shifted to coexist with another Supabase project."
   }
 ]

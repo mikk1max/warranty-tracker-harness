@@ -1,6 +1,6 @@
 {
   "goal.md": "19c25670cd4066dddec4ceb0cb486db359dac6b6f6f191e02418a2a34e9caad6",
-  "decisions.md": "999861460d8609592bae116f3349700479220d4ed93af2cfd220f88433bb0ac3",
+  "decisions.md": "f8da4f2cd2d040ecb760d60a1b79785d8b8bed3a2441a30279892e8913913c45",
   "CLAUDE.md": "04a5386eb935f7867be3c46678b4d6198feb48e51e7e4e2d24f3207f46d68fdc",
   "specs/01-scope-and-assumptions.md": "9f2f430ef5bd6f885ee08e9771d28ae4a24ec6ab2707b34911ca9305f603263f",
   "specs/02-flows.md": "de97201006748e0452e263d87cd62095dc6c89d0faae4eb2553604b69a1bbac6",
@@ -45,5 +45,7 @@
   "app/mobile/tests/frozen/E1-08-optimize-supabase.test.tsx": "6d2acf721842b1ed70d4295c663975e5f72b530dd463dcfb1d08becd8d47b7ac",
   "app/mobile/tests/frozen/E1-09-auth-adapter.test.tsx": "30d7890e818f429e52cd17055e3ca5c8b8b0d01fb8ac058e389f307f8b46f814",
   "app/mobile/tests/frozen/E1-09-layout.test.tsx": "8dcdf93ef6a6d7ffee7750da2388f04a80bcb374aa484783d6da1a31adc6360a",
-  "app/mobile/tests/frozen/E1-09-sign-in.test.tsx": "09e566cbe94f74fea931d814ac0e38382f81be2c04e1145d79ab9182ed593123"
+  "app/mobile/tests/frozen/E1-09-sign-in.test.tsx": "09e566cbe94f74fea931d814ac0e38382f81be2c04e1145d79ab9182ed593123",
+  "app/mobile/tests/frozen/E1-10-sign-out-screen.test.tsx": "763edb349ae5b7f21a666ec4fb2d9d333c88a5a48c4ac92385fab77b3225e7f9",
+  "app/mobile/tests/frozen/E1-10-sign-out-session.test.tsx": "4865914efdd9bcb4212b0f2465e47620814bba3ac9c26a1d8db98a9f28d02e30"
 }
