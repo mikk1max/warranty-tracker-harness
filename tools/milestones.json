@@ -118,5 +118,11 @@
     "phase": "Implementation",
     "title": "Run 2: epic E3 done (6/6 steps)",
     "detail": "Reminders: devices and notification logs, threshold picking and claim_due_reminders, push result recording with retries scheduled in the database (next_retry_at), the send-reminders Edge Function protected by a cron secret, log reset when an expiry date changes, pg_cron jobs, and on mobile push registration and opening a product from a notification. Two retries (E3-05, E3-06) caught by the detective. 639 SQL/function tests and 212 mobile tests green, about $8.40."
+  },
+  {
+    "date": "2026-12-22",
+    "phase": "Implementation",
+    "title": "Run 2: epic E4 done (3/3 steps)",
+    "detail": "Repairs: repair_history table and add_repair (Flow 5) with row lock, list_repairs with last service date and a check against the purchase date, and on mobile the Repair History and Add Repair screens plus the last service date in product details. One retry (E4-01) caught by the detective. 720 SQL/function tests and 248 mobile tests green, about $4.45."
   }
 ]

@@ -130,15 +130,15 @@ Architektura: Supabase bez własnego serwera. SQL (migracje, RLS, RPC) testowany
 
 ## E4 — Repairs
 
-- [ ] E4-01 — repair_history i add_repair (Flow 5) — `npm --prefix app/supabase test -- tests/frozen/E4-01`
+- [x] E4-01 — repair_history i add_repair (Flow 5) — `npm --prefix app/supabase test -- tests/frozen/E4-01`
   - 20260701000005_repairs.sql (otwarta do końca E4): repair_history (repair_id bigint identity, product_id FK CASCADE, repair_date, description, cost numeric(10,2) >= 0, service_center, created_at), RLS przez właściciela produktu.
   - add_repair z lock_product: repair_date nie później niż today + 1 i nie przed purchase_date; cost liczba JSON 0-9 999 999.99, maks. 2 miejsca po przecinku (string → VALIDATION_ERROR); description maks. 2000; service_center maks. 255; PRODUCT_NOT_FOUND dla cudzych; nieoczekiwany błąd → DB_ERROR (FLOW_5); `{ok, repair_id}`.
   - tests: app/supabase/tests/frozen/E4-01-*.test.ts
-- [ ] E4-02 — list_repairs, last_service_date i data zakupu a naprawy — `npm --prefix app/supabase test -- tests/frozen/E4-02`
+- [x] E4-02 — list_repairs, last_service_date i data zakupu a naprawy — `npm --prefix app/supabase test -- tests/frozen/E4-02`
   - list_repairs: `{ok, items:[{repair_id, repair_date, description, cost (number albo null), service_center, created_at}]}` sortowane repair_date malejąco, potem repair_id malejąco; PRODUCT_NOT_FOUND dla cudzych.
   - CREATE OR REPLACE get_product w 0005: last_service_date = MAX(repair_date) albo null. CREATE OR REPLACE update_product w 0005 (zachowuje E2-04 i E3-05): purchase_date późniejsza niż najwcześniejsza repair_date → VALIDATION_ERROR na purchase_date, sprawdzane po lock_product; równa jest dozwolona.
   - tests: app/supabase/tests/frozen/E4-02-*.test.ts
-- [ ] E4-03 — Mobile: Repair History, Add Repair i ostatni serwis — `npm --prefix app test -- tests/frozen/E4-03`
+- [x] E4-03 — Mobile: Repair History, Add Repair i ostatni serwis — `npm --prefix app test -- tests/frozen/E4-03`
   - W szczegółach "Go to Repair History" i last-service-date; RepairHistoryScreen (lista najnowsza pierwsza: data, koszt, opis, serwis; Add Repair); AddRepairFormScreen (pola z decisions.md, walidacja inline, Submit → router.back()). Trasy /products/[id]/repairs i /repairs/new renderują ekrany zamiast NotImplementedScreen.
   - tests: app/tests/frozen/E4-03-*.test.tsx
 

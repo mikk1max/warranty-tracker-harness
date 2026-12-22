@@ -68,5 +68,11 @@
   "app/supabase/tests/frozen/E3-05-update-product-logs.test.ts": "1796e375e6ddd931f3aa2c7aa7d43e108fe5ed3f4744e55a69353e1e1884ddda",
   "app/tests/frozen/E3-06-layout-push.test.tsx": "86c43cc6c7efb60a89adcb3d579eaebcf64786f3c37a3caa1ec8b3dc94640efd",
   "app/tests/frozen/E3-06-notification-navigation.test.tsx": "7d30b3f3eeaea359ad5bacef40a48a4e3d848c1ac2f7df96e26145cdf2b3a4f5",
-  "app/tests/frozen/E3-06-register-for-push.test.tsx": "a7aff4993cbca5e78a8e976cc1618cabe1ecd400850a980f7aba992f1690a513"
+  "app/tests/frozen/E3-06-register-for-push.test.tsx": "a7aff4993cbca5e78a8e976cc1618cabe1ecd400850a980f7aba992f1690a513",
+  "app/supabase/tests/frozen/E4-01-add-repair.test.ts": "6bc3aba59850fc5c67dabefe557d2535ee8a3da5ecf2bc40e7ea7ab0bd1cb0f8",
+  "app/supabase/tests/frozen/E4-01-repair-history-table.test.ts": "d3cc8ad8ca8bd516e632f3eb61474682476edaa774f6a4fd93a71f01456b2e61",
+  "app/supabase/tests/frozen/E4-02-list-repairs.test.ts": "91572cc05e2e02f8b5a9a9be5dfc09bb76ef0d05a20c8af4fba2f2cd3021c567",
+  "app/supabase/tests/frozen/E4-02-product-repairs.test.ts": "c088b03de598124848e8dca8d7b4974bb6b7b3b9ef9b5ce03ba1ffdaa2c2d44e",
+  "app/tests/frozen/E4-03-add-repair.test.tsx": "28229264cbea3ad375b497679707f42f0a5185e3e100c225d662faef2658c380",
+  "app/tests/frozen/E4-03-repair-history.test.tsx": "c9f0857e54b5b2154ee209909182c069c05b29b1728286d0c33fd668c3fa9652"
 }
